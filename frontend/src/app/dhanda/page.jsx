@@ -20,15 +20,18 @@ import {
   TrendingUp,
   Download
 } from 'lucide-react';
-import { dhandaListings, dhandaCategories, sponsoredBanners, promotionPricing } from '../../data/dhandaData';
-import { studentBusinesses } from '../../data/amityData';
+import { dhandaCategories, promotionPricing } from '../../data/dhandaData';
 import { uploadImage } from '../../lib/uploadImage';
 import Footer from '../../components/Footer';
 import DhandaCard from '../../components/DhandaCard';
+import { useApiFetch } from '../../components/AppProviders';
 
 export default function DhandaPage() {
-  const [listings, setListings] = useState(dhandaListings);
-  const [banners, setBanners] = useState(sponsoredBanners);
+  const apiFetch = useApiFetch();
+  const [listings, setListings] = useState([]);
+  const [banners, setBanners] = useState([]);
+  const [businesses, setBusinesses] = useState([]);
+  const [marketLoading, setMarketLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [search, setSearch] = useState('');
   const [escrowOnly, setEscrowOnly] = useState(false);
@@ -71,15 +74,16 @@ export default function DhandaPage() {
   const [promoImageUploading, setPromoImageUploading] = useState(false);
 
   useEffect(() => {
-    fetch('/api/dhanda')
-      .then(response => response.ok ? response.json() : null)
-      .then(data => { if (data?.success && Array.isArray(data.data)) setListings(data.data); })
-      .catch(() => {});
-    fetch('/api/dhanda/promotions')
-      .then(response => response.ok ? response.json() : null)
-      .then(data => { if (data?.success && Array.isArray(data.banners)) setBanners(data.banners); })
-      .catch(() => {});
-  }, []);
+    Promise.allSettled([
+      apiFetch('/api/v1/dhanda/listings', { cache: 'no-store' }).then((response) => response.json()),
+      apiFetch('/api/v1/dhanda/promotions', { cache: 'no-store' }).then((response) => response.json()),
+      apiFetch('/api/v1/dhanda/businesses', { cache: 'no-store' }).then((response) => response.json()),
+    ]).then(([listingResult, promotionResult, businessResult]) => {
+      if (listingResult.status === 'fulfilled') setListings(listingResult.value.data || []);
+      if (promotionResult.status === 'fulfilled') setBanners(promotionResult.value.banners || []);
+      if (businessResult.status === 'fulfilled') setBusinesses(businessResult.value.data || []);
+    }).finally(() => setMarketLoading(false));
+  }, [apiFetch]);
 
   const filteredListings = listings.filter(item => {
     const matchesCat = selectedCategory === 'All' || item.category === selectedCategory;
@@ -97,7 +101,7 @@ export default function DhandaPage() {
     if (!newTitle || !newSeller || !newPrice) return;
     setPostError('');
     try {
-      const response = await fetch('/api/dhanda', {
+      const response = await apiFetch('/api/dhanda', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -152,7 +156,7 @@ export default function DhandaPage() {
     setPromoError('');
     setPromoLoading(true);
     try {
-      const response = await fetch('/api/dhanda/register', {
+      const response = await apiFetch('/api/dhanda/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -184,7 +188,7 @@ export default function DhandaPage() {
     setPromoError('');
     setPromoLoading(true);
     try {
-      const response = await fetch('/api/dhanda/register/verify', {
+      const response = await apiFetch('/api/dhanda/register/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: promoOwnerEmail, token: promoCode })
@@ -212,7 +216,7 @@ export default function DhandaPage() {
     setPromoError('');
     setPromoLoading(true);
     try {
-      const response = await fetch('/api/dhanda/promotions', {
+      const response = await apiFetch('/api/dhanda/promotions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ tier: promoTier, category: promoCategory, tagline: promoTagline, imageUrl: promoImage })
@@ -222,7 +226,7 @@ export default function DhandaPage() {
 
       // Check if checkout is in development test mode or has placeholder keys
       if (data.checkout?.isTestMode || data.checkout?.keyId === 'rzp_test_placeholder') {
-        const verifyResponse = await fetch('/api/dhanda/promotions/verify', {
+        const verifyResponse = await apiFetch('/api/dhanda/promotions/verify', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -264,7 +268,7 @@ export default function DhandaPage() {
         prefill: { name: data.checkout.ownerName, email: data.checkout.ownerEmail, contact: data.checkout.whatsapp },
         theme: { color: '#E11D48' },
         handler: async payment => {
-          const verifyResponse = await fetch('/api/dhanda/promotions/verify', {
+          const verifyResponse = await apiFetch('/api/dhanda/promotions/verify', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payment)
@@ -294,7 +298,7 @@ export default function DhandaPage() {
     setPromoImageUploading(true);
     try {
       const imageUrl = await uploadImage(file, 'dhanda');
-      const response = await fetch('/api/dhanda/businesses', {
+      const response = await apiFetch('/api/dhanda/businesses', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ imageUrl })
@@ -310,7 +314,7 @@ export default function DhandaPage() {
     }
   };
 
-  const currentBanner = banners[activeBannerIndex] || banners[0] || sponsoredBanners[0];
+  const currentBanner = banners[activeBannerIndex] || banners[0] || null;
 
   return (
     <div className="bg-[#E11D48] min-h-screen text-[#000000] flex flex-col font-sans select-none selection:bg-[#FFFDF5] selection:text-[#E11D48]">
@@ -385,7 +389,7 @@ export default function DhandaPage() {
           </div>
 
           {/* Banner Card */}
-          <div className="bg-black text-white rounded-3xl border-[3px] border-black p-6 sm:p-8 shadow-[8px_8px_0px_#000000] grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative overflow-hidden">
+          {currentBanner ? <div className="bg-black text-white rounded-3xl border-[3px] border-black p-6 sm:p-8 shadow-[8px_8px_0px_#000000] grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative overflow-hidden">
             <div className="md:col-span-8 z-10">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span className="bg-[#FEF08A] text-black font-arc-mono text-[10px] font-black uppercase px-3 py-1 rounded-md border border-black shadow-[1px_1px_0px_#000000]">
@@ -435,7 +439,7 @@ export default function DhandaPage() {
 
             {/* Subtle glow background */}
             <div className="absolute top-0 right-0 w-80 h-80 bg-[#E11D48]/20 rounded-full blur-3xl pointer-events-none"></div>
-          </div>
+          </div> : <div className="rounded-3xl border-2 border-dashed border-black/20 bg-white p-8 text-center text-sm text-neutral-600">No active sponsored placements yet.</div>}
 
         </div>
       </section>
@@ -466,7 +470,9 @@ export default function DhandaPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {studentBusinesses.map(biz => (
+            {marketLoading ? <div className="col-span-full grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{[1,2,3].map((item) => <div key={item} className="h-72 animate-pulse rounded-3xl bg-rose-100" />)}</div>
+              : businesses.length === 0 ? <div className="col-span-full rounded-2xl border border-dashed border-neutral-300 bg-white p-8 text-center text-sm text-neutral-600">No active student businesses listed yet.</div>
+                : businesses.map(biz => (
               <DhandaCard key={biz.id} business={biz} />
             ))}
           </div>
@@ -550,7 +556,7 @@ export default function DhandaPage() {
 
           {/* Listings Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredListings.map(item => (
+              {filteredListings.map(item => (
               <div
                 key={item.id}
                 className="bg-white rounded-3xl border-[2.5px] border-black p-6 shadow-[5px_5px_0px_#000000] flex flex-col justify-between hover:-translate-y-1 hover:shadow-[7px_7px_0px_#000000] transition-all duration-200 group"
