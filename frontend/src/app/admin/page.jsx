@@ -48,7 +48,8 @@ import {
 import SocialMediaHub from '../../components/SocialMediaHub';
 import MainEventCard from '../../components/MainEventCard';
 import DhandaCard from '../../components/DhandaCard';
-import { useApiFetch } from '../../components/AppProviders';
+import { useApiFetch, usePortalSignOut } from '../../components/AppProviders';
+import { clerkEnabled } from '../../lib/authMode';
 
 async function readJson(path, options = {}, fetcher = fetch) {
   const response = await fetcher(path, options);
@@ -75,6 +76,7 @@ function settingsFromResponse(data) {
 
 export default function SuperAdminPage() {
   const apiFetch = useApiFetch();
+  const handleLogout = usePortalSignOut();
   const requestJson = useCallback((path, options) => readJson(path, options, apiFetch), [apiFetch]);
   // Theme State
   const [darkMode, setDarkMode] = useState(false);
@@ -152,7 +154,7 @@ export default function SuperAdminPage() {
   const [monitoringErrors, setMonitoringErrors] = useState([]);
   const [adminFeedback, setAdminFeedback] = useState([]);
   const [showAccountModal, setShowAccountModal] = useState(false);
-  const [accountForm, setAccountForm] = useState({ role: 'club_lead', username: '', email: '', fullName: '', phone: '', instagram: '', department: '', batch: '', clubId: '', businessName: '', category: '', website: '', applicationId: '', provisionClerk: true });
+  const [accountForm, setAccountForm] = useState({ role: 'club_lead', username: '', email: '', fullName: '', phone: '', instagram: '', department: '', batch: '', clubId: '', businessName: '', category: '', website: '', applicationId: '' });
   const [createdCredentials, setCreatedCredentials] = useState(null);
   const [editingBusiness, setEditingBusiness] = useState(null);
   const [editEvent, setEditEvent] = useState(null);
@@ -176,10 +178,10 @@ export default function SuperAdminPage() {
   const createAdminAccount = async (event) => {
     event.preventDefault();
     try {
-      const result = await requestJson('/api/v1/admin/accounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...accountForm, provisionClerk: true }) });
+      const result = await requestJson('/api/v1/admin/accounts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...accountForm, provisionClerk: clerkEnabled }) });
       setCreatedCredentials({ account: result.account, password: result.temporaryPassword });
       setShowAccountModal(false);
-      setAccountForm({ role: 'club_lead', username: '', email: '', fullName: '', phone: '', instagram: '', department: '', batch: '', clubId: '', businessName: '', category: '', website: '', applicationId: '', provisionClerk: true });
+      setAccountForm({ role: 'club_lead', username: '', email: '', fullName: '', phone: '', instagram: '', department: '', batch: '', clubId: '', businessName: '', category: '', website: '', applicationId: '' });
       await refreshAccounts();
       showToast('Portal account created. Copy the temporary credentials now.');
     } catch (error) { showToast(error.message); }
@@ -910,12 +912,7 @@ export default function SuperAdminPage() {
             <div className="pt-4 mt-4 border-t border-black/10 dark:border-white/10">
               <button
                 type="button"
-                onClick={() => {
-                  try {
-                    localStorage.removeItem('afterclass_auth_user');
-                  } catch {}
-                  window.location.href = '/login';
-                }}
+                onClick={handleLogout}
                 className="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl font-black text-xs transition-all border-2 border-black bg-[#E11D48] text-white shadow-[3px_3px_0px_#000] hover:bg-[#881337] cursor-pointer"
               >
                 <LogOut className="w-4 h-4 shrink-0" />
@@ -1416,7 +1413,7 @@ export default function SuperAdminPage() {
                 {onboardingApplications.filter((application) => application.status === 'pending').length === 0 ? <p className={`text-sm ${theme.textMuted}`}>No pending applications.</p> : <div className="grid gap-3 md:grid-cols-2">
                   {onboardingApplications.filter((application) => application.status === 'pending').map((application) => <article key={application.id} className={`${theme.subCardBg} rounded-xl border ${theme.border} p-4`}>
                     <p className="font-black">{application.clubOrBusinessName}</p><p className="text-xs text-[#E11D48]">{application.name} · {application.applicantType} · {application.email}</p><p className={`mt-1 text-xs ${theme.textMuted}`}>{application.category} {application.department ? `· ${application.department}` : ''}</p>
-                    <button type="button" onClick={() => { const role = application.applicantType === 'club' ? 'club_lead' : 'dhanda_vendor'; setAccountForm({ role, username: application.email.split('@')[0], email: application.email, fullName: application.name, phone: application.phone || '', instagram: application.instagram || '', department: application.department || '', batch: application.batch || '', clubId: '', businessName: role === 'dhanda_vendor' ? application.clubOrBusinessName : '', category: application.category || '', website: application.website || '', applicationId: application.id, provisionClerk: true }); setShowAccountModal(true); }} className="mt-3 rounded-lg border-2 border-black bg-black px-3 py-2 text-xs font-black text-white">Create account from application</button>
+                    <button type="button" onClick={() => { const role = application.applicantType === 'club' ? 'club_lead' : 'dhanda_vendor'; setAccountForm({ role, username: application.email.split('@')[0], email: application.email, fullName: application.name, phone: application.phone || '', instagram: application.instagram || '', department: application.department || '', batch: application.batch || '', clubId: '', businessName: role === 'dhanda_vendor' ? application.clubOrBusinessName : '', category: application.category || '', website: application.website || '', applicationId: application.id }); setShowAccountModal(true); }} className="mt-3 rounded-lg border-2 border-black bg-black px-3 py-2 text-xs font-black text-white">Create account from application</button>
                   </article>)}
                 </div>}
               </section>
@@ -2077,6 +2074,9 @@ export default function SuperAdminPage() {
                               <Key className="w-4 h-4 text-[#E11D48]" />
                               {item.label}
                             </h3>
+                            {item.decryptable === false && (
+                              <p className="text-xs text-red-600 dark:text-red-400 mt-1">Cannot decrypt with the current encryption key. Restore the original key or re-enter this credential.</p>
+                            )}
                           </div>
                           
                           <button
@@ -2100,7 +2100,7 @@ export default function SuperAdminPage() {
                             <button
                               type="button"
                               onClick={() => toggleRevealedKey(item.id)}
-                              disabled={pendingAction === `reveal-key:${item.id}`}
+                              disabled={item.decryptable === false || pendingAction === `reveal-key:${item.id}`}
                               className={`p-1.5 rounded-lg border ${theme.border} ${theme.cardBg} hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors disabled:opacity-50`}
                               title={isRevealed ? "Hide Secret" : "Reveal Secret"}
                             >
@@ -2109,6 +2109,7 @@ export default function SuperAdminPage() {
                             <button
                               type="button"
                               onClick={() => copyToClipboard(item)}
+                              disabled={item.decryptable === false}
                               className="p-1.5 rounded-lg border-2 border-black bg-[#E11D48] text-white hover:bg-[#881337] transition-colors shadow-[1px_1px_0_0_#000]"
                               title="Copy to clipboard"
                             >

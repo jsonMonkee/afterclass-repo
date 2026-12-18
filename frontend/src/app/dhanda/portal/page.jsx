@@ -20,11 +20,12 @@ import {
 } from 'lucide-react';
 import DhandaCard from '../../../components/DhandaCard';
 import { uploadImage } from '../../../lib/uploadImage';
-import { useApiFetch } from '../../../components/AppProviders';
+import { useApiFetch, usePortalSignOut } from '../../../components/AppProviders';
 
 export default function DhandaSellerPortal() {
   const router = useRouter();
   const apiFetch = useApiFetch();
+  const handleLogout = usePortalSignOut();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('storefront');
@@ -55,18 +56,11 @@ export default function DhandaSellerPortal() {
   const handleDhandaImageUpload = async (field, file) => {
     if (!file) return;
     try {
-      const uploadedUrl = await uploadImage(file, 'dhanda');
+      const uploadedUrl = await uploadImage(file, 'dhanda', { apiFetch });
       setStorefront((prev) => ({ ...prev, [field]: uploadedUrl }));
       showToast('Image uploaded!');
-    } catch {
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          setStorefront((prev) => ({ ...prev, [field]: reader.result }));
-          showToast('Image loaded!');
-        }
-      };
-      reader.readAsDataURL(file);
+    } catch (error) {
+      showToast(error.message || 'Image upload failed.');
     }
   };
 
@@ -124,14 +118,6 @@ export default function DhandaSellerPortal() {
       cancelled = true;
     };
   }, [router, apiFetch]);
-
-  const handleLogout = () => {
-    localStorage.removeItem('afterclass_auth_token');
-    localStorage.removeItem('afterclass_auth_user');
-    apiFetch('/api/auth/logout', { method: 'POST' }).finally(() => {
-      router.push('/login');
-    });
-  };
 
   const readResponse = async (response) => {
     const data = await response.json().catch(() => ({}));

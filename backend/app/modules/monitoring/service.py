@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
 from app.core.local_db import get_db
-from app.core.supabase import optional_supabase_client
+from app.core.supabase import optional_data, optional_supabase_client
 
 logger = logging.getLogger("afterclass.monitoring")
 
@@ -274,15 +274,14 @@ def list_feedback(status_filter: str | None = None) -> list[dict]:
 def update_feedback_status(feedback_id: str, new_status: str) -> dict | None:
     sb = optional_supabase_client()
     if sb is not None:
-        return (
+        return optional_data((
             sb.table("pilot_feedback")
             .update({"status": new_status})
             .eq("id", feedback_id)
             .select("*")
             .maybe_single()
             .execute()
-            .data
-        )
+        ))
     conn = get_db()
     try:
         with conn:

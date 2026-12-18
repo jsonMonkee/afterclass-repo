@@ -10,7 +10,7 @@ from fastapi import HTTPException, status
 
 from app.core.config import get_settings
 from app.core.local_db import get_db
-from app.core.supabase import optional_supabase_client
+from app.core.supabase import optional_data, optional_supabase_client
 from app.modules.admin_accounts.schemas import OnboardingWebhookPayload, ProvisionAccountRequest
 from app.modules.auth.service import generate_temp_password, hash_password
 
@@ -148,15 +148,14 @@ def mark_application_status(application_id: str, new_status: str, actor: str) ->
     now_iso = datetime.now(timezone.utc).isoformat()
     sb = optional_supabase_client()
     if sb is not None:
-        res = (
+        res = optional_data((
             sb.table("onboarding_applications")
             .update({"status": new_status, "reviewed_by": actor, "reviewed_at": now_iso})
             .eq("id", application_id)
             .select("*")
             .maybe_single()
             .execute()
-            .data
-        )
+        ))
         return _to_application_dto(res) if res else None
 
     conn = get_db()
@@ -199,8 +198,8 @@ def list_accounts(role: str | None = None) -> list[dict]:
 
 def _create_clerk_user(payload: ProvisionAccountRequest, password: str, account_id: str, business_id: str | None) -> str | None:
     settings = get_settings()
-    if not settings.clerk_secret_key:
-        return None
+    if not settings.clerk_enabled or not settings.clerk_secret_key:
+        raise HTTPException(status_code=503, detail="Clerk provisioning is not configured.")
     name_parts = payload.fullName.strip().split(" ", 1)
     body = {
         "username": payload.username.strip().lower(),
@@ -224,17 +223,29 @@ def _create_clerk_user(payload: ProvisionAccountRequest, password: str, account_
             json=body,
             timeout=15,
         )
-        if resp.status_code in {200, 201}:
-            return resp.json().get("id")
-        logger.warning("Clerk user creation returned %s: %s", resp.status_code, resp.text[:300])
+        resp.raise_for_status()
+        user_id = resp.json().get("id")
+        if user_id:
+            return user_id
     except Exception as exc:
-        logger.warning("Clerk user provisioning error: %s", exc)
-    return None
+        logger.warning("Clerk user provisioning failed: %s", type(exc).__name__)
+    raise HTTPException(status_code=502, detail="Clerk user creation failed. Check the account details and Clerk configuration.")
+
+
+def _remove_clerk_user(user_id: str) -> None:
+    try:
+        response = httpx.delete(
+            f"https://api.clerk.com/v1/users/{user_id}",
+            headers={"Authorization": f"Bearer {get_settings().clerk_secret_key}"}, timeout=15,
+        )
+        response.raise_for_status()
+    except Exception as exc:
+        logger.error("Could not remove incomplete Clerk account %s: %s", user_id, type(exc).__name__)
 
 
 def _sync_clerk_ban(clerk_user_id: str | None, new_status: str) -> None:
     settings = get_settings()
-    if not clerk_user_id or not settings.clerk_secret_key:
+    if not settings.clerk_enabled or not clerk_user_id or not settings.clerk_secret_key:
         return
     action = "ban" if new_status == "paused" else "unban"
     try:
@@ -258,8 +269,8 @@ def provision_account(payload: ProvisionAccountRequest, actor: str) -> dict:
     sb = optional_supabase_client()
     # Check duplicates
     if sb is not None:
-        dup_user = sb.table("portal_accounts").select("id").eq("username", username).maybe_single().execute().data
-        dup_email = sb.table("portal_accounts").select("id").eq("email", email).maybe_single().execute().data
+        dup_user = optional_data(sb.table("portal_accounts").select("id").eq("username", username).maybe_single().execute())
+        dup_email = optional_data(sb.table("portal_accounts").select("id").eq("email", email).maybe_single().execute())
         if dup_user or dup_email:
             raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this username or email already exists.")
     else:
@@ -274,6 +285,28 @@ def provision_account(payload: ProvisionAccountRequest, actor: str) -> dict:
         finally:
             conn.close()
 
+    clerk_user_id = _create_clerk_user(payload, raw_password, account_id, None) if payload.provisionClerk else None
+    try:
+        return _save_provisioned_account(payload, actor, username, email, account_id, raw_password, pw_hash, now_iso, sb, clerk_user_id)
+    except Exception:
+        if clerk_user_id:
+            try:
+                if sb is not None:
+                    saved = optional_data(sb.table("portal_accounts").select("id").eq("id", account_id).maybe_single().execute())
+                else:
+                    conn = get_db()
+                    try:
+                        saved = conn.execute("SELECT id FROM portal_accounts WHERE id = ?", (account_id,)).fetchone()
+                    finally:
+                        conn.close()
+                if not saved:
+                    _remove_clerk_user(clerk_user_id)
+            except Exception:
+                logger.error("Could not confirm whether Clerk account %s was saved.", clerk_user_id)
+        raise
+
+
+def _save_provisioned_account(payload, actor, username, email, account_id, raw_password, pw_hash, now_iso, sb, clerk_user_id) -> dict:
     business_id: str | None = None
     if payload.role == "dhanda_vendor" and sb is not None:
         whatsapp = "".join(c for c in (payload.phone or "") if c.isdigit()) or "910000000000"
@@ -293,21 +326,12 @@ def provision_account(payload: ProvisionAccountRequest, actor: str) -> dict:
             "registered_at": now_iso,
             "updated_at": now_iso,
         }
-        biz_res = sb.table("dhanda_businesses").upsert(biz_data, on_conflict="owner_email").select("id").single().execute().data
+        existing = optional_data(sb.table("dhanda_businesses").select("id").eq("owner_email", email).maybe_single().execute())
+        if existing:
+            raise HTTPException(status_code=409, detail="A business with this email already exists. Link or resolve it before provisioning.")
+        biz_res = sb.table("dhanda_businesses").insert(biz_data).select("id").single().execute().data
         if biz_res and biz_res.get("id"):
             business_id = str(biz_res["id"])
-    elif payload.role == "club_lead" and payload.clubId and sb is not None:
-        try:
-            sb.table("clubs").update({
-                "lead": payload.fullName.strip(),
-                "lead_email": email,
-                "last_updated": now_iso,
-            }).eq("id", payload.clubId).eq("campus_id", "auk").execute()
-        except Exception:
-            pass
-
-    clerk_user_id = _create_clerk_user(payload, raw_password, account_id, business_id) if payload.provisionClerk else None
-
     record = {
         "id": account_id,
         "campus_id": "auk",
@@ -329,7 +353,17 @@ def provision_account(payload: ProvisionAccountRequest, actor: str) -> dict:
     }
 
     if sb is not None:
-        inserted = sb.table("portal_accounts").insert(record).select("*").single().execute().data
+        try:
+            inserted = sb.table("portal_accounts").insert(record).select("*").single().execute().data
+        except Exception:
+            if business_id:
+                try:
+                    saved = optional_data(sb.table("portal_accounts").select("id").eq("id", account_id).maybe_single().execute())
+                    if not saved:
+                        sb.table("dhanda_businesses").delete().eq("id", business_id).eq("auth_user_id", account_id).execute()
+                except Exception:
+                    logger.error("Could not clean up incomplete business %s.", business_id)
+            raise
         account_dto = _to_account_dto(inserted)
     else:
         conn = get_db()
@@ -356,8 +390,19 @@ def provision_account(payload: ProvisionAccountRequest, actor: str) -> dict:
         finally:
             conn.close()
 
+    if payload.role == "club_lead" and payload.clubId and sb is not None:
+        try:
+            sb.table("clubs").update({
+                "lead": payload.fullName.strip(), "lead_email": email, "last_updated": now_iso,
+            }).eq("id", payload.clubId).eq("campus_id", "auk").execute()
+        except Exception:
+            logger.warning("Could not update club contact for %s.", payload.clubId)
+
     if payload.applicationId:
-        mark_application_status(payload.applicationId, "provisioned", actor)
+        try:
+            mark_application_status(payload.applicationId, "provisioned", actor)
+        except Exception:
+            logger.warning("Could not mark onboarding application %s as provisioned.", payload.applicationId)
 
     return {"account": account_dto, "temporaryPassword": raw_password}
 
@@ -366,15 +411,14 @@ def update_account_status(account_id: str, new_status: str) -> dict | None:
     now_iso = datetime.now(timezone.utc).isoformat()
     sb = optional_supabase_client()
     if sb is not None:
-        updated = (
+        updated = optional_data((
             sb.table("portal_accounts")
             .update({"status": new_status, "updated_at": now_iso})
             .eq("id", account_id)
             .select("*")
             .maybe_single()
             .execute()
-            .data
-        )
+        ))
         if not updated:
             return None
         if updated.get("business_id"):
@@ -406,15 +450,38 @@ def reset_account_password(account_id: str, new_password: str | None) -> str | N
     now_iso = datetime.now(timezone.utc).isoformat()
     sb = optional_supabase_client()
     if sb is not None:
-        res = (
+        account = optional_data(sb.table("portal_accounts").select("clerk_user_id").eq("id", account_id).maybe_single().execute())
+    else:
+        conn = get_db()
+        try:
+            row = conn.execute("SELECT clerk_user_id FROM portal_accounts WHERE id = ?", (account_id,)).fetchone()
+            account = dict(row) if row else None
+        finally:
+            conn.close()
+    if account is None:
+        return None
+    if get_settings().clerk_enabled and account.get("clerk_user_id"):
+        secret = get_settings().clerk_secret_key
+        if not secret:
+            raise HTTPException(status_code=503, detail="Clerk password reset is not configured.")
+        try:
+            response = httpx.patch(
+                f"https://api.clerk.com/v1/users/{account['clerk_user_id']}",
+                headers={"Authorization": f"Bearer {secret}"},
+                json={"password": raw_password, "sign_out_of_other_sessions": True}, timeout=15,
+            )
+            response.raise_for_status()
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail="Clerk password reset failed. The local password was not changed.") from exc
+    if sb is not None:
+        res = optional_data((
             sb.table("portal_accounts")
             .update({"password_hash": pw_hash, "updated_at": now_iso})
             .eq("id", account_id)
             .select("id")
             .maybe_single()
             .execute()
-            .data
-        )
+        ))
         return raw_password if res else None
 
     conn = get_db()

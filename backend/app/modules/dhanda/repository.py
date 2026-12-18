@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from supabase import Client
+from app.core.supabase import optional_data
 
 BUSINESS_SELECT = (
     "id,campus_id,auth_user_id,business_name,owner_name,owner_email,whatsapp,phone,"
@@ -41,7 +42,7 @@ def active_listings(client: Client, campus_id: str = "auk") -> list[dict]:
 
 
 def get_listing(client: Client, listing_id: str) -> dict | None:
-    return client.table("dhanda_listings").select("*").eq("id", listing_id).maybe_single().execute().data
+    return optional_data(client.table("dhanda_listings").select("*").eq("id", listing_id).maybe_single().execute())
 
 
 def delete_listing(client: Client, listing_id: str) -> bool:
@@ -53,7 +54,7 @@ def get_business(client: Client, business_id: str, auth_user_id: str, verified: 
     query = client.table("dhanda_businesses").select("*").eq("id", business_id).eq("auth_user_id", auth_user_id)
     if verified:
         query = query.not_.is_("email_verified_at", "null")
-    return query.maybe_single().execute().data
+    return optional_data(query.maybe_single().execute())
 
 
 def create_listing(client: Client, values: dict) -> dict:
@@ -61,7 +62,7 @@ def create_listing(client: Client, values: dict) -> dict:
 
 
 def update_business(client: Client, business_id: str, auth_user_id: str, updates: dict) -> dict | None:
-    return (
+    return optional_data((
         client.table("dhanda_businesses")
         .update(updates)
         .eq("id", business_id)
@@ -69,20 +70,18 @@ def update_business(client: Client, business_id: str, auth_user_id: str, updates
         .select(BUSINESS_SELECT)
         .maybe_single()
         .execute()
-        .data
-    )
+    ))
 
 
 def admin_update_business(client: Client, business_id: str, updates: dict) -> dict | None:
-    return (
+    return optional_data((
         client.table("dhanda_businesses")
         .update(updates)
         .eq("id", business_id)
         .select(BUSINESS_SELECT)
         .maybe_single()
         .execute()
-        .data
-    )
+    ))
 
 
 def business_portal(client: Client, business_id: str, auth_user_id: str) -> dict | None:

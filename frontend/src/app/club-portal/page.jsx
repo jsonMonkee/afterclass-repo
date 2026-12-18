@@ -27,7 +27,7 @@ import {
 } from 'lucide-react';
 import MainEventCard from '../../components/MainEventCard';
 import PhoneClubCard from '../../components/PhoneClubCard';
-import { useApiFetch } from '../../components/AppProviders';
+import { useApiFetch, usePortalSignOut } from '../../components/AppProviders';
 
 const COLOR_SWATCHES = [
   { name: 'Crimson Red', hex: '#E11D48' },
@@ -43,6 +43,7 @@ const CLUB_TAGS = ['Tech', 'Food', 'Music', 'Theatre', 'Startup', 'Media', 'Spor
 export default function ClubLeaderPortal() {
   const router = useRouter();
   const apiFetch = useApiFetch();
+  const handleLogout = usePortalSignOut();
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('events');
@@ -87,18 +88,11 @@ export default function ClubLeaderPortal() {
     if (!file) return;
     setUploadingImage(true);
     try {
-      const uploadedUrl = await uploadImage(file, 'event');
+      const uploadedUrl = await uploadImage(file, 'event', { apiFetch });
       setEventForm((prev) => ({ ...prev, image: uploadedUrl }));
       showToast('Event image uploaded!');
-    } catch {
-      const reader = new FileReader();
-      reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          setEventForm((prev) => ({ ...prev, image: reader.result }));
-          showToast('Image loaded for preview!');
-        }
-      };
-      reader.readAsDataURL(file);
+    } catch (error) {
+      showToast(error.message || 'Image upload failed.');
     } finally {
       setUploadingImage(false);
     }
@@ -256,10 +250,6 @@ export default function ClubLeaderPortal() {
     } finally {
       setSavingClub(false);
     }
-  };
-
-  const handleLogout = () => {
-    apiFetch('/api/auth/logout', { method: 'POST' }).finally(() => router.push('/login'));
   };
 
   const submitFeedback = async (event) => {

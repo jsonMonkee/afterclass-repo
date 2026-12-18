@@ -20,8 +20,8 @@ class Settings(BaseSettings):
     enable_db_diagnostics: bool = False
     diagnostics_api_token: str | None = None
     afterclass_enable_demo_accounts: bool = False
-    events_webhook_secret: str = "afterclass-events-webhook-secret"
-    onboarding_webhook_secret: str = "afterclass-onboarding-webhook-secret"
+    events_webhook_secret: str | None = None
+    onboarding_webhook_secret: str | None = None
     razorpay_key_id: str | None = None
     razorpay_key_secret: str | None = None
     razorpay_webhook_secret: str | None = None
@@ -53,6 +53,7 @@ class Settings(BaseSettings):
     reddit_user_agent: str = "afterclass-superadmin/1.0"
     instagram_access_token: str | None = None
     instagram_user_id: str | None = None
+    clerk_enabled: bool = False
     clerk_secret_key: str | None = None
     clerk_publishable_key: str | None = None
     clerk_jwks_url: str | None = None
@@ -76,7 +77,7 @@ class Settings(BaseSettings):
 
     @property
     def clerk_configured(self) -> bool:
-        return bool(self.clerk_secret_key and (self.clerk_jwks_url or self.clerk_issuer))
+        return bool(self.clerk_enabled and self.clerk_secret_key and self.clerk_jwks_url and self.clerk_issuer)
 
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parents[2] / ".env",

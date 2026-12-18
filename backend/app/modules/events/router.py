@@ -1,18 +1,18 @@
 from __future__ import annotations
 
-import os
 import uuid
 from datetime import datetime, timezone
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, status
 from pydantic import BaseModel, Field
 
 from app.core.audit import record_audit
 from app.core.config import get_settings
 from app.core.local_db import get_db
-from app.core.security import require_session
-from app.core.supabase import optional_supabase_client
+from app.core.security import require_session, require_superadmin, require_webhook_secret
+from app.core.rate_limit import client_ip, webhook_limiter
+from app.core.supabase import optional_data, optional_supabase_client
 
 router = APIRouter(prefix="/events", tags=["events"])
 
@@ -103,7 +103,7 @@ def _require_event_publisher(session: dict) -> dict:
 def _fetch_event(event_id: str) -> dict | None:
     sb = optional_supabase_client()
     if sb is not None:
-        return sb.table("events").select("*").eq("id", event_id).maybe_single().execute().data
+        return optional_data(sb.table("events").select("*").eq("id", event_id).maybe_single().execute())
     conn = get_db()
     try:
         row = conn.execute("SELECT * FROM events WHERE id = ?", (event_id,)).fetchone()
@@ -114,11 +114,14 @@ def _fetch_event(event_id: str) -> dict | None:
 
 @router.get("")
 def list_events(
+    request: Request,
     include_pending: bool = False,
     club_id: Optional[str] = Query(default=None, max_length=80),
     featured: Optional[bool] = Query(default=None),
     campus_id: str = Query(default="auk", max_length=20),
 ) -> dict:
+    if include_pending:
+        require_superadmin(request)
     sb = optional_supabase_client()
     if sb is not None:
         query = sb.table("events").select("*").eq("campus_id", campus_id)
@@ -199,6 +202,8 @@ def create_event(
     _require_event_publisher(session)
     event_id = f"evt-{uuid.uuid4().hex[:10]}"
     role = session.get("role", "")
+    if role == "club_lead" and not session.get("clubId"):
+        raise HTTPException(status_code=403, detail="A club must be assigned before submitting events.")
     club_id = session.get("clubId") if role == "club_lead" else (payload.clubId or "")
     actor = session.get("username") or role
     event_status = "approved" if role == "superadmin" else "pending"
@@ -273,7 +278,7 @@ def update_event(
     if not existing:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found.")
     is_superadmin = session.get("role") == "superadmin"
-    if not is_superadmin and existing.get("club_id") and existing.get("club_id") != session.get("clubId"):
+    if not is_superadmin and (not session.get("clubId") or existing.get("club_id") != session.get("clubId")):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Club Leaders can only edit their own club's events.",
@@ -299,9 +304,11 @@ def update_event(
             updates["club_id"] = payload.clubId.strip()
         if payload.featured is not None:
             updates["featured"] = payload.featured
-    elif existing.get("status") == "rejected":
+    elif existing.get("status") in {"rejected", "approved"}:
         updates["status"] = "pending"
         updates["rejection_reason"] = None
+        updates["reviewed_by"] = None
+        updates["reviewed_at"] = None
 
     sb = optional_supabase_client()
     if sb is not None:
@@ -475,7 +482,7 @@ def delete_event(
     existing = _fetch_event(event_id)
     if not existing:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found.")
-    if session.get("role") == "club_lead" and existing.get("club_id") and existing.get("club_id") != session.get("clubId"):
+    if session.get("role") == "club_lead" and (not session.get("clubId") or existing.get("club_id") != session.get("clubId")):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Club Leaders can only delete their own club's events.",
@@ -504,11 +511,11 @@ def delete_event(
 @router.post("/webhook", status_code=status.HTTP_201_CREATED)
 def ingest_event_webhook(
     payload: EventCreateRequest,
+    request: Request,
     x_webhook_token: Optional[str] = Header(None, alias="X-Webhook-Token"),
 ) -> dict:
-    expected = os.getenv("EVENTS_WEBHOOK_SECRET") or get_settings().events_webhook_secret
-    if not x_webhook_token or x_webhook_token != expected:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid webhook token.")
+    webhook_limiter.check(f"events:{client_ip(request)}")
+    require_webhook_secret(x_webhook_token, get_settings().events_webhook_secret)
     event_id = f"evt-{uuid.uuid4().hex[:10]}"
     now_iso = datetime.now(timezone.utc).isoformat()
     record = {

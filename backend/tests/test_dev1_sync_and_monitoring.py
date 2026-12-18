@@ -32,7 +32,10 @@ async def request(method: str, path: str, **kwargs):
 
 
 def signed_cookie(role: str, **extra) -> dict:
-    payload = {"role": role, "username": extra.pop("username", f"test-{role}"), "exp": int(time.time() * 1000) + 60_000, **extra}
+    username = extra.pop("username", f"test-{role}")
+    payload = {"role": role, "exp": int(time.time() * 1000) + 60_000, **extra}
+    if username is not None:
+        payload["username"] = username
     encoded = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
     signature = hmac.new(SESSION_SECRET.encode(), encoded.encode(), hashlib.sha256).digest()
     token = f"{encoded}.{base64.urlsafe_b64encode(signature).decode().rstrip('=')}"
@@ -41,16 +44,14 @@ def signed_cookie(role: str, **extra) -> dict:
 
 @pytest.fixture
 def isolated_env(tmp_path, monkeypatch):
-    get_settings.cache_clear()
     settings = get_settings()
     monkeypatch.setattr(settings, "auth_session_secret", SESSION_SECRET)
     monkeypatch.setattr(settings, "app_env", "development")
     monkeypatch.setattr(settings, "socials_demo_mode", True)
-    monkeypatch.setattr(settings, "onboarding_webhook_secret", "test-onboarding-secret")
+    monkeypatch.setattr(settings, "onboarding_webhook_secret", "test-onboarding-secret-that-is-at-least-32-characters")
     monkeypatch.setattr(local_db, "DB_PATH", tmp_path / "dev1.db")
     local_db.init_db()
     yield settings
-    get_settings.cache_clear()
 
 
 def test_onboarding_webhook_and_admin_provisioned_account_lifecycle(isolated_env):
@@ -65,7 +66,7 @@ def test_onboarding_webhook_and_admin_provisioned_account_lifecycle(isolated_env
     # 2. Valid Google Form webhook submission
     ok = asyncio.run(request(
         "POST", "/api/v1/onboarding/webhook",
-        headers={"X-Webhook-Token": "test-onboarding-secret"},
+        headers={"X-Webhook-Token": "test-onboarding-secret-that-is-at-least-32-characters"},
         json={
             "applicantType": "dhanda",
             "name": "Kabir Mehta",
@@ -380,7 +381,7 @@ def test_dhanda_business_sync_and_pause_filtering(isolated_env, monkeypatch):
     assert len(asyncio.run(request("GET", "/api/v1/dhanda/promotions")).json()["banners"]) == 1
 
     # 2. Vendor updates storefront profile (logo, website, description)
-    vendor_cookies = signed_cookie("dhanda_vendor", id=owner_id, businessId=biz_id, username="vendor_ananya")
+    vendor_cookies = signed_cookie("dhanda_vendor", id=owner_id, businessId=biz_id, username=None)
     updated = asyncio.run(request(
         "PATCH", "/api/v1/dhanda/businesses",
         cookies=vendor_cookies,

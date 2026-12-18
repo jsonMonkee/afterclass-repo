@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { SignIn, useUser } from '@clerk/nextjs';
 import { Users, Store, Terminal, ArrowRight, Lock, UserCheck, ShieldCheck } from 'lucide-react';
 import { useEffect } from 'react';
+import { clerkEnabled } from '../../lib/authMode';
 
 function ClerkRoleSignIn() {
   const router = useRouter();
@@ -60,7 +61,6 @@ function LoginFormContent() {
 
   const defaultProfile = quickRoles.find((r) => r.id === initialRole) || quickRoles[0];
   const enableDemoAccounts = process.env.NEXT_PUBLIC_ENABLE_DEMO_ACCOUNTS === 'true';
-  const clerkEnabled = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
 
   const [selectedRole, setSelectedRole] = useState(defaultProfile.id);
   const [username, setUsername] = useState(enableDemoAccounts ? defaultProfile.user : '');

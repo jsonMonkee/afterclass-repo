@@ -6,8 +6,8 @@ from datetime import datetime, timezone
 
 from app.core.config import get_settings
 from app.core.local_db import get_db
-from app.core.security import sign_session
-from app.core.supabase import optional_supabase_client
+from app.core.security import session_version, sign_session
+from app.core.supabase import optional_data, optional_supabase_client
 
 DEMO_ACCOUNTS = {
     "club_turing": {
@@ -61,10 +61,10 @@ def _find_provisioned_account(identifier: str) -> dict | None:
         return None
     sb = optional_supabase_client()
     if sb is not None:
-        by_user = sb.table("portal_accounts").select("*").eq("username", ident).maybe_single().execute().data
+        by_user = optional_data(sb.table("portal_accounts").select("*").eq("username", ident).maybe_single().execute())
         if by_user:
             return by_user
-        return sb.table("portal_accounts").select("*").eq("email", ident).maybe_single().execute().data
+        return optional_data(sb.table("portal_accounts").select("*").eq("email", ident).maybe_single().execute())
 
     conn = get_db()
     try:
@@ -114,13 +114,14 @@ def authenticate(username: str, password: str) -> tuple[dict, str] | None:
             "businessId": str(account["business_id"]) if account.get("business_id") else None,
             "businessName": None,
             "campusId": account.get("campus_id") or "auk",
+            "sessionVersion": session_version(account.get("password_hash") or ""),
             "exp": int(time.time() * 1000) + 24 * 60 * 60 * 1000,
         }
         token = sign_session(user)
         return (user, token) if token else None
 
     settings = get_settings()
-    if settings.app_env.lower() == "production" and not settings.afterclass_enable_demo_accounts:
+    if settings.app_env.lower() == "production" or not settings.afterclass_enable_demo_accounts:
         return None
     demo = DEMO_ACCOUNTS.get(ident)
     if not demo or demo["password"] != password:

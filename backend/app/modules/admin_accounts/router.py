@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
@@ -8,7 +7,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from app.core.audit import record_audit
 from app.core.config import get_settings
 from app.core.rate_limit import client_ip, webhook_limiter
-from app.core.security import require_superadmin
+from app.core.security import require_superadmin, require_webhook_secret
 from app.modules.admin_accounts import service
 from app.modules.admin_accounts.schemas import (
     AccountStatusRequest,
@@ -28,9 +27,7 @@ def ingest_onboarding_webhook(
     x_webhook_token: Optional[str] = Header(default=None, alias="X-Webhook-Token"),
 ) -> dict:
     webhook_limiter.check(f"onboarding:{client_ip(request)}")
-    expected = os.getenv("ONBOARDING_WEBHOOK_SECRET") or get_settings().onboarding_webhook_secret
-    if not x_webhook_token or x_webhook_token != expected:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid webhook token.")
+    require_webhook_secret(x_webhook_token, get_settings().onboarding_webhook_secret)
     application = service.ingest_application(payload)
     record_audit(
         actor="google-form-webhook",

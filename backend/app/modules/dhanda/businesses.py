@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
 from app.core.audit import record_audit
 from app.core.security import require_superadmin, session_from_request
-from app.core.supabase import SupabaseNotConfigured, get_supabase_client
+from app.core.supabase import SupabaseNotConfigured, get_supabase_client, optional_data
 from app.modules.dhanda import repository, service
 from app.modules.dhanda.dependencies import database
 from app.modules.dhanda.schemas import AdminBusinessUpdate, AdminPromotionGrant, BusinessUpdate
@@ -147,7 +147,7 @@ def admin_grant_promotion(
     admin: dict = Depends(require_superadmin),
 ) -> dict:
     db = database("Promotion database is not configured.")
-    business = db.table("dhanda_businesses").select("*").eq("id", payload.businessId).maybe_single().execute().data
+    business = optional_data(db.table("dhanda_businesses").select("*").eq("id", payload.businessId).maybe_single().execute())
     if not business:
         raise HTTPException(status_code=404, detail="Dhanda business not found.")
     if payload.tier == "Category Spotlight" and (payload.category or "") not in service.VALID_CATEGORIES:

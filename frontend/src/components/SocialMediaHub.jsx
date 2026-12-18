@@ -265,7 +265,7 @@ export default function SocialMediaHub({ darkMode, initialEvent = null }) {
     if (!imageFile && !remoteImageUrl) return setInstagramError('Choose an image for Instagram.');
     setInstagramBusy(true);
     try {
-      const imageUrl = imageFile ? await uploadImage(imageFile, 'social') : remoteImageUrl;
+      const imageUrl = imageFile ? await uploadImage(imageFile, 'social', { apiFetch }) : remoteImageUrl;
       const response = await apiFetch('/api/v1/socials/instagram/publish', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

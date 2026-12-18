@@ -9,6 +9,11 @@ class SupabaseNotConfigured(RuntimeError):
     """Raised when a database-backed endpoint is used before configuration."""
 
 
+def optional_data(result):
+    """PostgREST may return None for an empty maybe_single query."""
+    return result.data if result is not None else None
+
+
 def is_supabase_configured() -> bool:
     settings = get_settings()
     secret_key = settings.supabase_secret_key or settings.supabase_service_role_key
@@ -36,7 +41,6 @@ def optional_supabase_client() -> Client | None:
         return None
 
 
-@lru_cache
 def get_supabase_auth_client() -> Client:
     settings = get_settings()
     key = settings.supabase_publishable_key or settings.supabase_anon_key

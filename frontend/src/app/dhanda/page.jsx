@@ -141,7 +141,7 @@ export default function DhandaPage() {
     setPostError('');
     setListingImageUploading(true);
     try {
-      const imageUrl = await uploadImage(file, 'dhanda');
+      const imageUrl = await uploadImage(file, 'dhanda', { apiFetch });
       setNewListingImage(imageUrl);
     } catch (error) {
       setPostError(error.message || 'Image upload failed. Verify your business account and try again.');
@@ -171,9 +171,7 @@ export default function DhandaPage() {
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || 'Could not start business registration.');
-      if (data.devOtp) {
-        setPromoCode(data.devOtp);
-      }
+      setPromoCode('');
       setPromoStep('verify');
       setPromoSuccessMessage(data.message);
     } catch (error) {
@@ -223,28 +221,6 @@ export default function DhandaPage() {
       });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error || 'Could not start payment.');
-
-      // Check if checkout is in development test mode or has placeholder keys
-      if (data.checkout?.isTestMode || data.checkout?.keyId === 'rzp_test_placeholder') {
-        const verifyResponse = await apiFetch('/api/dhanda/promotions/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            razorpay_order_id: data.checkout.orderId,
-            razorpay_payment_id: `pay_test_${Date.now()}`,
-            razorpay_signature: `test_sig_${Date.now()}`
-          })
-        });
-        const verification = await verifyResponse.json();
-        if (!verifyResponse.ok || !verification.success) {
-          setPromoError(verification.error || 'Payment confirmation is still pending. Refresh in a moment.');
-          return;
-        }
-        setPromoSuccessMessage('Test payment verified! In production with live Razorpay keys, customer checkout modal opens.');
-        setPromoSuccess(true);
-        setPromoStep('success');
-        return;
-      }
 
       // Live Razorpay SDK dynamic load
       if (!window.Razorpay) {
@@ -297,7 +273,7 @@ export default function DhandaPage() {
     setPromoError('');
     setPromoImageUploading(true);
     try {
-      const imageUrl = await uploadImage(file, 'dhanda');
+      const imageUrl = await uploadImage(file, 'dhanda', { apiFetch });
       const response = await apiFetch('/api/dhanda/businesses', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -389,8 +365,8 @@ export default function DhandaPage() {
           </div>
 
           {/* Banner Card */}
-          {currentBanner ? <div className="bg-black text-white rounded-3xl border-[3px] border-black p-6 sm:p-8 shadow-[8px_8px_0px_#000000] grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative overflow-hidden">
-            <div className="md:col-span-8 z-10">
+          {currentBanner ? <div className="mx-1 sm:mx-0 min-w-0 bg-black text-white rounded-3xl border-[3px] border-black p-5 sm:p-8 shadow-[4px_4px_0px_#000000] md:shadow-[8px_8px_0px_#000000] grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-center relative overflow-hidden">
+            <div className="min-w-0 md:col-span-8 z-10">
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span className="bg-[#FEF08A] text-black font-arc-mono text-[10px] font-black uppercase px-3 py-1 rounded-md border border-black shadow-[1px_1px_0px_#000000]">
                   {currentBanner.badge}
@@ -427,7 +403,7 @@ export default function DhandaPage() {
               </div>
             </div>
 
-            <div className="md:col-span-4 z-10">
+            <div className="min-w-0 md:col-span-4 z-10">
               <div className="w-full h-56 rounded-2xl overflow-hidden border-2 border-white/20 relative shadow-xl">
                 <img 
                   src={currentBanner.image} 

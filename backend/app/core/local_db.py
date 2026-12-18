@@ -1,8 +1,9 @@
 import sqlite3
+import os
 from datetime import datetime
 from pathlib import Path
 
-DB_PATH = Path(__file__).resolve().parents[2] / "afterclass.db"
+DB_PATH = Path(os.environ.get("AFTERCLASS_SQLITE_PATH") or Path(__file__).resolve().parents[2] / "afterclass.db")
 
 
 def get_db():

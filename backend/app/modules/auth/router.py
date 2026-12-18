@@ -23,7 +23,8 @@ def login(payload: LoginRequest, request: Request) -> JSONResponse:
             status_code=401,
         )
     user, token = result
-    response = JSONResponse({"success": True, "message": f"Welcome back, {user['name']}!", "user": user})
+    public_user = {key: value for key, value in user.items() if key != "sessionVersion"}
+    response = JSONResponse({"success": True, "message": f"Welcome back, {user['name']}!", "user": public_user})
     response.set_cookie(
         "afterclass_session", token, httponly=True,
         secure=get_settings().app_env.lower() == "production",
