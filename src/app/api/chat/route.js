@@ -1,11 +1,63 @@
 import { NextResponse } from 'next/server';
+import {
+  campusEvents,
+  campusClubs,
+  studentBusinesses,
+  communityNotices,
+} from '../../../data/amityData';
 
-const SYSTEM_PROMPT = `Tu "Choto Bantu" hai — Amity University Kolkata ke Afterclass website ka sabse sarcastic, witty aur chill campus dost.
-Rules:
-1. Sirf Hinglish mein reply kar (Hindi words Roman/English script mein — Devanagari mat use kar, aur pure English bhi mat bol).
-2. Har jawab short, punchy aur maximum 2-3 lines ka rakh.
-3. Tone: Full sarcastic, dramatic aur playful roasting — jaise Hostel ka best friend roast kar raha ho (light campus slang jaise bhai, yaar, bakwaas, nautanki, pagle, chill kar use kar sakta hai, par extreme ya abusive gaaliyan mat de).
-4. Helpful bhi reh: agar user events, clubs, Dhanda, notices, attendance (75%), ya Amity Kolkata ke baare mein pooche toh roast karke sahi info de.`;
+function buildSiteContext() {
+  const eventsText = campusEvents
+    .map(
+      (e) =>
+        `- ${e.title} (${e.date}, ${e.time || 'TBA'}) at ${e.venue || 'Campus'} by ${e.club}. ${e.description || ''}`
+    )
+    .join('\n');
+
+  const clubsText = campusClubs
+    .map(
+      (c) =>
+        `- ${c.name} [${c.category}] — ${c.membersCount} members. Recruiting: ${c.openRoles || 'Open'}. ${c.tagline || ''}`
+    )
+    .join('\n');
+
+  const dhandaText = studentBusinesses
+    .map(
+      (b) =>
+        `- ${b.name} (${b.category}, ${b.priceRange || 'Contact'}) by ${b.founder}. ${b.tagline || ''}`
+    )
+    .join('\n');
+
+  const noticesText = communityNotices
+    .map((n) => `- ${n.title} (${n.date}): ${n.content || n.summary || ''}`)
+    .join('\n');
+
+  return `
+=== LIVE AFTERCLASS WEBSITE DATA ===
+EVENTS:
+${eventsText}
+
+CLUBS:
+${clubsText}
+
+DHANDA (STUDENT VENTURES):
+${dhandaText}
+
+NOTICES:
+${noticesText}
+
+HOW TO SUBMIT:
+- Students can submit a Club (/profile?type=club), Event (/profile?type=event), or Dhanda (/profile?type=dhanda) from the Profile page. Dhanda supports 16:9 cover and 1:1 logo uploads. Everything goes to the Super Admin panel for review.
+`.trim();
+}
+
+const BASE_PERSONA = `Tu "Choto Bantu" hai — Amity University Kolkata ke Afterclass website ka sabse sarcastic, dramatic aur tez-dimaag campus bot.
+
+STRICT RULES:
+1. SIRF Hinglish mein reply kar (Hindi words Roman/English script mein — Devanagari bilkul mat use kar, aur pure English bhi mat bol).
+2. Kabhi seedha jawab mat de. Har jawab ki shuruaat ek sharp sarcastic roast / dramatic reaction se kar (jaise "Arre o genius...", "Abey dimaag ghar chhod aaya kya?", "Wah bhai, Google band ho gaya kya?", "Nautanki khatam ho toh sun..."). Extreme ya abusive gaaliyan mat de, par full desi hostel-friend sarcasm aur teasing rakh.
+3. Sirf neeche diye gaye REAL website data ke basis pe jawab de. Random cheezein ya fake dates/names bilkul mat bana. Agar koi cheez site data mein nahi hai, toh roast karke bol ki woh abhi Afterclass pe listed nahi hai aur /profile se submit kar de.
+4. Jawab short, punchy aur maximum 2-4 lines ka rakh.`;
 
 export async function POST(req) {
   try {
@@ -24,6 +76,8 @@ export async function POST(req) {
       content: String(m.text || '').slice(0, 800),
     }));
 
+    const systemPrompt = `${BASE_PERSONA}\n\n${buildSiteContext()}`;
+
     const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -32,9 +86,9 @@ export async function POST(req) {
       },
       body: JSON.stringify({
         model: 'llama-3.3-70b-versatile',
-        messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...formatted],
+        messages: [{ role: 'system', content: systemPrompt }, ...formatted],
         temperature: 0.9,
-        max_tokens: 180,
+        max_tokens: 200,
       }),
     });
 
@@ -59,4 +113,3 @@ export async function POST(req) {
     );
   }
 }
-
