@@ -8,7 +8,7 @@ const AppContext = createContext();
 
 export function AppProvider({ children }) {
   const [savedItems, setSavedItems] = useState(new Set(['ev-1', 'op-2']));
-  const [followedClubs, setFollowedClubs] = useState(new Set(['turing-club', 'cadence']));
+  const [followedClubs, setFollowedClubs] = useState(new Set(['codeforge', 'rhythm-room']));
   const [searchQuery, setSearchQuery] = useState('');
   const [communityNotices, setCommunityNotices] = useState(initialNotices);
 

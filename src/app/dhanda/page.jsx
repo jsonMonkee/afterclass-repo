@@ -9,6 +9,7 @@ import {
   TrendingUp,
   Store,
   Layers,
+  Plus,
   PlusCircle,
   ArrowDown
 } from 'lucide-react';
@@ -193,6 +194,22 @@ export default function DhandaPage() {
                 business={biz}
               />
             ))}
+
+            {/* List Your Own Dhanda Card */}
+            <Link
+              href="/profile?type=dhanda"
+              className="group min-h-[340px] rounded-[28px] border-2 border-dashed border-[#881337]/40 hover:border-[#E11D48] bg-white/70 hover:bg-[#FFF1F2]/60 flex flex-col items-center justify-center p-8 text-center transition-all duration-200 hover:shadow-[6px_6px_0px_#881337] hover:-translate-y-1 cursor-pointer"
+            >
+              <div className="w-16 h-16 rounded-full bg-[#FEF08A] border-2 border-[#881337] shadow-[3px_3px_0px_#881337] flex items-center justify-center text-[#881337] group-hover:scale-110 transition-transform mb-4">
+                <Plus size={28} className="stroke-[2.5]" />
+              </div>
+              <h3 className="font-arc-display text-xl font-black text-[#881337] mb-1.5">
+                List your own Dhanda
+              </h3>
+              <p className="font-sans text-xs font-medium text-[#475569] max-w-[220px]">
+                Running a startup, bakery, thrift, or service? Submit it from your profile.
+              </p>
+            </Link>
           </div>
 
           {/* Promotion Callout Banner */}
@@ -221,7 +238,7 @@ export default function DhandaPage() {
             </p>
 
             <Link
-              href="/profile"
+              href="/profile?type=dhanda"
               className="relative z-10 inline-flex items-center justify-center gap-3 bg-[#E11D48] hover:bg-[#BE123C] text-white font-arc-display font-black text-sm uppercase tracking-wide px-8 py-4 rounded-full shadow-lg transition-all duration-200 hover:scale-105 active:scale-95"
             >
               <span>SUBMIT YOUR DHANDA PROFILE</span>

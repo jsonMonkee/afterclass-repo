@@ -37,14 +37,16 @@ export default function HeaderNav() {
     { href: '/developers', label: 'Developers' },
   ];
 
+  const isMinimalHeader = pathname === '/notices' || pathname === '/profile';
+
   return (
     <nav className="relative z-30 max-w-[80rem] w-full mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-6 pb-4">
       <div className="relative flex items-center justify-between gap-3">
-        {/* Brand wordmark with "for amity" in small font (centered in top bar on /notices) */}
+        {/* Brand wordmark (centered in mobile top bar without "for amity" on /notices and /profile) */}
         <Link
           href="/"
           className={`flex items-baseline gap-1.5 group transition-transform hover:scale-[1.02] shrink-0 ${
-            pathname === '/notices'
+            isMinimalHeader
               ? 'lg:static absolute left-1/2 -translate-x-1/2 lg:translate-x-0'
               : ''
           }`}
@@ -52,7 +54,7 @@ export default function HeaderNav() {
           <span className="text-white font-arc-display text-2xl sm:text-3xl font-extrabold tracking-tight">
             afterclass
           </span>
-          {pathname !== '/notices' && (
+          {!isMinimalHeader && (
             <span className="text-white/80 font-arc-mono text-[10px] sm:text-xs font-semibold tracking-wider uppercase">
               for amity
             </span>
@@ -67,16 +69,22 @@ export default function HeaderNav() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative transition-all duration-200 hover:text-white/80 flex items-center gap-1.5 whitespace-nowrap ${
-                  isActive ? 'text-white' : 'text-white/90'
+                className={`group relative py-1 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-white flex items-center gap-1.5 whitespace-nowrap ${
+                  isActive ? 'text-white font-black' : 'text-white/85 font-medium'
                 }`}
               >
                 <span className="flex items-center gap-1.5">
                   {link.iconMoney && <span className="text-sm select-none no-underline inline-block">💸</span>}
-                  <span className={isActive ? 'underline underline-offset-8 decoration-2 font-black text-white' : ''}>
-                    {link.label}
-                  </span>
+                  <span>{link.label}</span>
                 </span>
+                <span
+                  aria-hidden="true"
+                  className={`absolute -bottom-1.5 left-0 right-0 h-[2.5px] rounded-full bg-white origin-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isActive
+                      ? 'scale-x-100 opacity-100'
+                      : 'scale-x-0 opacity-0 group-hover:scale-x-75 group-hover:opacity-55'
+                  }`}
+                />
                 {link.comingSoon && (
                   <span className="hidden xl:inline-block font-righteous font-normal text-[10px] uppercase tracking-wider bg-[#FEF08A] text-[#881337] px-2 py-0.5 rounded-md shadow-sm transform -rotate-3 hover:rotate-0 transition-transform no-underline select-none whitespace-nowrap">
                     COMING SOON

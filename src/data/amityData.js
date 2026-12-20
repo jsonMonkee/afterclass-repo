@@ -22,8 +22,8 @@ export const campusEvents = [
     id: 'ev-2',
     title: 'HackAmity: Genesis Hackathon',
     category: 'Coding & Tech',
-    club: 'Amity Turing Club & GDG on Campus',
-    clubId: 'turing-club',
+    club: 'CodeForge & GDG on Campus',
+    clubId: 'codeforge',
     date: 'Sat Nov',
     time: '9:00 AM IST onwards',
     venue: 'Computer Science Block Lab 402 & Hybrid Discord',
@@ -34,15 +34,15 @@ export const campusEvents = [
     description: 'Build high-impact AI agents, campus tools, and decentralized apps. Mentorship from Silicon Valley and Bangalore engineers. Free pizza, caffeine, and cloud credits for all qualified teams.',
     tags: ['AI/ML', 'Web3', 'Hardware', 'Swag'],
     image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=1200&q=80',
-    organizer: 'Amity Turing Club',
+    organizer: 'CodeForge',
     verified: true
   },
   {
     id: 'ev-3',
     title: 'Acoustic Unplugged & Open Mic Evening',
     category: 'Music',
-    club: 'Cadence 🎵 The Music Society',
-    clubId: 'cadence',
+    club: 'Rhythm Room 🎵 Music Society',
+    clubId: 'rhythm-room',
     date: 'Wed Nov',
     time: '5:30 PM - 8:00 PM',
     venue: 'Cafeteria Lawn Steps',
@@ -53,7 +53,7 @@ export const campusEvents = [
     description: 'Bring your guitars, cajóns, original poetry, and soulful vocals under the twilight campus sky. Coffee vouchers for all performers.',
     tags: ['Acoustic', 'Vocal', 'Campus Vibe'],
     image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80',
-    organizer: 'Cadence Club',
+    organizer: 'Rhythm Room',
     verified: true
   },
   {
@@ -79,8 +79,8 @@ export const campusEvents = [
 
 export const campusClubs = [
   {
-    id: 'turing-club',
-    name: 'Turing Tech & Code Club',
+    id: 'codeforge',
+    name: 'CodeForge',
     tagline: 'Code, build, ship, repeat. Developers of Amity.',
     category: 'Coding and technology',
     membersCount: 640,
@@ -92,12 +92,12 @@ export const campusClubs = [
     openRoles: 'Frontend Dev, Core Event Organizer, UI/UX Lead',
     tags: ['Next.js', 'Python', 'AI Hackathons', 'Open Source'],
     image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=800&h=1000&fit=crop&q=80',
-    instagram: '@turing_amitykol',
+    instagram: '@codeforge_amity',
     description: 'Home for engineers, hackers, designers, and open-source contributors at Amity University Kolkata. We build campus tools, host hackathons, and mentor juniors.'
   },
   {
-    id: 'cadence',
-    name: 'Cadence 🎵 Music Society',
+    id: 'rhythm-room',
+    name: 'Rhythm Room 🎵 Music Society',
     tagline: 'Rhythms of Action, melodies of Kolkata.',
     category: 'Music',
     membersCount: 412,
@@ -109,7 +109,7 @@ export const campusClubs = [
     openRoles: 'Bassist, Drummer, Sound & Console Tech',
     tags: ['Acoustic', 'Battle of Bands', 'Choir', 'Live Sound'],
     image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=800&h=1000&fit=crop&q=80',
-    instagram: '@cadence_amity',
+    instagram: '@rhythmroom_amity',
     description: 'The official music band & choir of Amity Kolkata. Winners of multiple state-level inter-college battle of bands.'
   },
   {
@@ -210,7 +210,7 @@ export const opportunities = [
   {
     id: 'op-3',
     title: 'Auditions: Lead Vocalists & Electric Bassists',
-    source: 'Cadence Music Society',
+    source: 'Rhythm Room',
     category: 'Auditions',
     type: 'Club Recruitment',
     deadline: 'Nov 19, 2026',
@@ -273,14 +273,14 @@ export const testimonials = [
   {
     quote: "“Before Afterclass, nobody knew when auditions happened unless you were in the right WhatsApp group with 1,000 muted notifications. Now 400+ people showed up to our jam session.”",
     author: "SRIJITA ROY",
-    role: "PRESIDENT, CADENCE MUSIC SOCIETY",
+    role: "PRESIDENT, RHYTHM ROOM",
     dept: "PSYCHOLOGY '26",
-    handle: "@srijita_cadence"
+    handle: "@srijita_rhythm"
   },
   {
     quote: "“The electric simplicity is unmatched. Everything feels instant, tactile, and strictly about campus culture without the bureaucratic noise of old university portals.”",
     author: "DEBJIT MUKHERJEE",
-    role: "HEAD OF TECH, TURING CLUB",
+    role: "HEAD OF TECH, CODEFORGE",
     dept: "B.TECH CSE '27",
     handle: "@debjit_codes"
   },
@@ -315,86 +315,6 @@ export const studentBusinesses = [
     phone: '+91 98300 12345',
     image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=960&h=540&q=80',
     logo: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=240&h=240&q=80',
-    verified: true
-  },
-  {
-    id: 'dhanda-2',
-    name: 'Campus Roast Coffee Cart',
-    founder: 'Aarav & Dev (B.Tech CSE)',
-    businessType: 'Coffee Cart',
-    category: 'Coffee & Brews',
-    badge: 'CAMPUS HIT',
-    icon: '☕',
-    tagline: 'Small-batch iced lattes, Vietnamese cold brew & hazelnut espresso poured fresh outside campus every morning.',
-    priceRange: '₹70 - ₹180',
-    instagram: '@campusroast.kol',
-    phone: '+91 98311 23456',
-    image: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=960&h=540&q=80',
-    logo: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=240&h=240&q=80',
-    verified: true
-  },
-  {
-    id: 'dhanda-3',
-    name: 'Loop & Knot Crochet',
-    founder: 'Ananya Sen (B.Des Fashion)',
-    businessType: 'Handmade Brand',
-    category: 'Handmade & Crochet',
-    badge: 'HANDCRAFTED',
-    icon: '🧶',
-    tagline: 'Handcrafted crochet totes, flower bouquets, bucket hats & cute plushie keychains made to order.',
-    priceRange: '₹250 - ₹1,200',
-    instagram: '@loopandknot.in',
-    phone: '+91 98322 34567',
-    image: 'https://images.unsplash.com/photo-1615486511484-92e172cc4fe0?auto=format&fit=crop&w=960&h=540&q=80',
-    logo: 'https://images.unsplash.com/photo-1584992236310-6edddc08acff?auto=format&fit=crop&w=240&h=240&q=80',
-    verified: true
-  },
-  {
-    id: 'dhanda-4',
-    name: 'Aura Nail Studio',
-    founder: 'Ishita & Meera (BA J&MC)',
-    businessType: 'Beauty Studio',
-    category: 'Beauty & Nails',
-    badge: 'TRENDING',
-    icon: '💅',
-    tagline: 'Custom gel & acrylic nail extensions, chrome sets & reusable press-ons tailored to your fest fits.',
-    priceRange: '₹399 - ₹1,499',
-    instagram: '@auranails.newtown',
-    phone: '+91 98333 45678',
-    image: 'https://images.unsplash.com/photo-1604654894610-df63bc536371?auto=format&fit=crop&w=960&h=540&q=80',
-    logo: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=240&h=240&q=80',
-    verified: true
-  },
-  {
-    id: 'dhanda-5',
-    name: 'Newtown Spice Kitchen',
-    founder: 'Tanmay & Rahul (BHM 2026)',
-    businessType: 'Restaurant',
-    category: 'Restaurant & Dining',
-    badge: 'OPEN LATE',
-    icon: '🍜',
-    tagline: 'Cozy student-run eatery serving smoky tandoori rolls, momos, rice bowls & late-night combos near Amity.',
-    priceRange: '₹120 - ₹399',
-    instagram: '@newtownspicekitchen',
-    phone: '+91 98344 56789',
-    image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=960&h=540&q=80',
-    logo: 'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=240&h=240&q=80',
-    verified: true
-  },
-  {
-    id: 'dhanda-6',
-    name: 'PixelCraft Merch Co.',
-    founder: 'Joydeep & Abhirup (B.Tech CSE)',
-    businessType: 'Student Business',
-    category: 'Merch & Design',
-    badge: 'FEATURED',
-    icon: '👕',
-    tagline: 'Custom society hoodies, oversized tees, sticker packs & tote bags designed for campus clubs and creators.',
-    priceRange: '₹299 - ₹1,199',
-    instagram: '@pixelcraft.amity',
-    phone: '+91 98355 67890',
-    image: 'https://images.unsplash.com/photo-1523381294911-8d3cead13475?auto=format&fit=crop&w=960&h=540&q=80',
-    logo: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=240&h=240&q=80',
     verified: true
   }
 ];

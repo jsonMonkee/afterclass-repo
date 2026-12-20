@@ -47,7 +47,7 @@ export default function PhoneClubCard({ club, isFollowed, onToggleFollow }) {
           boxBg: 'bg-white/90 border border-rose-200/70',
           btnBg: 'bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-lg shadow-rose-500/30'
         };
-      case 'cadence':
+      case 'rhythm-room':
         return {
           bgClass: 'bg-[#FAF5FF] border-purple-200/80 shadow-[0_20px_50px_rgba(147,51,234,0.12)]',
           blobBg: 'radial-gradient(circle at 85% 15%, rgba(192, 132, 252, 0.4) 0%, rgba(243, 232, 255, 0.2) 60%, transparent 80%)',
@@ -179,7 +179,7 @@ export default function PhoneClubCard({ club, isFollowed, onToggleFollow }) {
             </div>
 
             <span
-              className="font-arc-mono text-[10px] sm:text-[11px] font-black uppercase tracking-wider px-3.5 py-1.5 rounded-full border-2 truncate max-w-[175px]"
+              className="font-arc-mono text-[10px] sm:text-[10.5px] font-black uppercase tracking-wider px-3.5 py-1.5 rounded-full border-2 whitespace-nowrap"
               style={{
                 backgroundColor: p.pillBg,
                 color: p.pillText,

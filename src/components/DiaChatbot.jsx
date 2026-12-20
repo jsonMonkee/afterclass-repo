@@ -75,10 +75,10 @@ export default function DiaChatbot() {
 
       if (lower.includes('fest') || lower.includes('amifiesta')) {
         botReply = "AmiFIESTA 2026 is pinned for 28 March at the Central Lawn! Passes are free for registered students. RSVP tab me jaakar slot book kar lo!";
-      } else if (lower.includes('audition') || lower.includes('cadence')) {
-        botReply = "Cadence Dance Club auditions Friday 4:30 PM Auditorium 2 me hain! Western aur Bollywood semi-classical routines allowed hain.";
-      } else if (lower.includes('club') || lower.includes('coding') || lower.includes('turing')) {
-        botReply = "Amity Turing & Open Source Collective top active tech club hai! Weekly hack nights aur DevRel workshops hote hain.";
+      } else if (lower.includes('audition') || lower.includes('rhythm') || lower.includes('music')) {
+        botReply = "Rhythm Room auditions Friday 4:30 PM Auditorium 2 me hain! Western aur Bollywood semi-classical routines allowed hain.";
+      } else if (lower.includes('club') || lower.includes('coding') || lower.includes('codeforge')) {
+        botReply = "CodeForge top active tech club hai! Weekly hack nights aur DevRel workshops hote hain.";
       } else if (lower.includes('canteen') || lower.includes('food') || lower.includes('cafeteria')) {
         botReply = "Cafeteria steps pe roll corner aur CCD outlet open hai till 7:30 PM. Pav bhaji & cold coffee are student favorites!";
       } else if (lower.includes('exam') || lower.includes('notice') || lower.includes('attendance')) {
