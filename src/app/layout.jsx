@@ -7,8 +7,28 @@ import MobileBottomBarWrapper from '../components/MobileBottomBarWrapper';
 import SmoothScrollProvider from '../components/SmoothScrollProvider';
 
 export const metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://afterclass-amitykolkata.vercel.app'),
   title: 'Afterclass for Amity ✨ Beyond the Classroom',
   description: 'A campus-wide community and discovery platform for Amity University Kolkata.',
+  openGraph: {
+    title: 'Afterclass for Amity — Beyond the Classroom',
+    description: 'Events, clubs, student Dhanda, and campus updates for Amity University Kolkata.',
+    images: [
+      {
+        url: '/images/og-afterclass.jpg',
+        width: 1200,
+        height: 630,
+        alt: 'Afterclass',
+      },
+    ],
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Afterclass for Amity — Beyond the Classroom',
+    description: 'Events, clubs, student Dhanda, and campus updates for Amity University Kolkata.',
+    images: ['/images/og-afterclass.jpg'],
+  },
   icons: {
     icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="25" fill="%23E11D48"/><path d="M30 70 L50 25 L70 70 L56 70 L50 52 L44 70 Z" fill="white"/><circle cx="68" cy="32" r="8" fill="%23FFFDF5"/></svg>'
   }
