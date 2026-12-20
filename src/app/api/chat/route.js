@@ -85,10 +85,10 @@ export async function POST(req) {
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: 'openai/gpt-oss-20b',
         messages: [{ role: 'system', content: systemPrompt }, ...formatted],
         temperature: 0.9,
-        max_tokens: 200,
+        max_tokens: 400,
       }),
     });
 
