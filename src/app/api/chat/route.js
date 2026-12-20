@@ -3,7 +3,7 @@ import {
   campusEvents,
   campusClubs,
   studentBusinesses,
-  communityNotices,
+  notices,
 } from '../../../data/amityData';
 
 function buildSiteContext() {
@@ -28,7 +28,7 @@ function buildSiteContext() {
     )
     .join('\n');
 
-  const noticesText = communityNotices
+  const noticesText = notices
     .map((n) => `- ${n.title} (${n.date}): ${n.content || n.summary || ''}`)
     .join('\n');
 
