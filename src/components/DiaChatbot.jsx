@@ -54,9 +54,9 @@ export default function DiaChatbot() {
     return () => window.removeEventListener('open-dia-chatbot', handleTrigger);
   }, []);
 
-  const handleSend = (textToSend) => {
+  const handleSend = async (textToSend) => {
     const query = (textToSend || inputVal).trim();
-    if (!query) return;
+    if (!query || isTyping) return;
 
     const userMsg = {
       sender: 'user',
@@ -64,28 +64,23 @@ export default function DiaChatbot() {
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    setMessages(prev => [...prev, userMsg]);
+    const nextMessages = [...messages, userMsg];
+    setMessages(nextMessages);
     setInputVal('');
     setIsTyping(true);
 
-    // Contextual intelligent responses with Hinglish vibe
-    setTimeout(() => {
-      let botReply = "";
-      const lower = query.toLowerCase();
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: nextMessages }),
+      });
 
-      if (lower.includes('fest') || lower.includes('amifiesta')) {
-        botReply = "AmiFIESTA 2026 is pinned for 28 March at the Central Lawn! Passes are free for registered students. RSVP tab me jaakar slot book kar lo!";
-      } else if (lower.includes('audition') || lower.includes('rhythm') || lower.includes('music')) {
-        botReply = "Rhythm Room auditions Friday 4:30 PM Auditorium 2 me hain! Western aur Bollywood semi-classical routines allowed hain.";
-      } else if (lower.includes('club') || lower.includes('coding') || lower.includes('codeforge')) {
-        botReply = "CodeForge top active tech club hai! Weekly hack nights aur DevRel workshops hote hain.";
-      } else if (lower.includes('canteen') || lower.includes('food') || lower.includes('cafeteria')) {
-        botReply = "Cafeteria steps pe roll corner aur CCD outlet open hai till 7:30 PM. Pav bhaji & cold coffee are student favorites!";
-      } else if (lower.includes('exam') || lower.includes('notice') || lower.includes('attendance')) {
-        botReply = "75% attendance criteria strict hai boss! Controller of Examination ne mid-term notices pin kiye hain Official Gazette section me.";
-      } else {
-        botReply = `Got it! "${query}" ke related campus notices aur club leads check kar liye. Aur kuch verify karna hai regarding Amity Kolkata?`;
-      }
+      const data = await res.json();
+      const botReply =
+        res.ok && data?.reply
+          ? data.reply
+          : `Arre yaar server thoda nautanki kar raha hai. Ek second baad phir pooch!`;
 
       setMessages(prev => [
         ...prev,
@@ -95,8 +90,18 @@ export default function DiaChatbot() {
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
+    } catch {
+      setMessages(prev => [
+        ...prev,
+        {
+          sender: 'bot',
+          text: 'Bhai WiFi mar gaya kya? Connection check karke wapas try kar!',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        }
+      ]);
+    } finally {
       setIsTyping(false);
-    }, 700);
+    }
   };
 
   const handleKeyDown = (e) => {
