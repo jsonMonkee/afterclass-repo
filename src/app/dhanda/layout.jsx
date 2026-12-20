@@ -14,6 +14,7 @@ export const metadata = {
     title: 'Dhanda Ghat ✨ Student Businesses & Startups | Afterclass',
     description:
       'Discover student-run businesses, bakeries, coffee carts, handmade crochet, nail studios, eateries, and campus startups at Amity University Kolkata.',
+    images: [{ url: '/images/og-afterclass.jpg', width: 1200, height: 630, alt: 'Afterclass' }],
     type: 'website',
   },
 };
