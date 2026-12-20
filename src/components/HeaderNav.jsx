@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, User, ArrowUpRight } from 'lucide-react';
+import { Menu, X, User, ArrowUpRight, Bell } from 'lucide-react';
 
 export default function HeaderNav() {
   const pathname = usePathname();
@@ -28,7 +28,8 @@ export default function HeaderNav() {
   }, [communityModalOpen]);
 
   const navLinks = [
-    { href: '/', label: 'Events' },
+    { href: '/', label: 'Home' },
+    { href: '/events', label: 'Events' },
     { href: '/clubs', label: 'Clubs' },
     { href: '/dhanda', label: 'Dhanda', iconMoney: true },
     { href: '/opportunities', label: 'Opportunities', comingSoon: true },
@@ -38,15 +39,24 @@ export default function HeaderNav() {
 
   return (
     <nav className="relative z-30 max-w-[80rem] w-full mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-6 pb-4">
-      <div className="flex items-center justify-between gap-3">
-        {/* Brand wordmark with "for amity" in small font */}
-        <Link href="/" className="flex items-baseline gap-1.5 group transition-transform hover:scale-[1.02] shrink-0">
+      <div className="relative flex items-center justify-between gap-3">
+        {/* Brand wordmark with "for amity" in small font (centered in top bar on /notices) */}
+        <Link
+          href="/"
+          className={`flex items-baseline gap-1.5 group transition-transform hover:scale-[1.02] shrink-0 ${
+            pathname === '/notices'
+              ? 'lg:static absolute left-1/2 -translate-x-1/2 lg:translate-x-0'
+              : ''
+          }`}
+        >
           <span className="text-white font-arc-display text-2xl sm:text-3xl font-extrabold tracking-tight">
             afterclass
           </span>
-          <span className="text-white/80 font-arc-mono text-[10px] sm:text-xs font-semibold tracking-wider uppercase">
-            for amity
-          </span>
+          {pathname !== '/notices' && (
+            <span className="text-white/80 font-arc-mono text-[10px] sm:text-xs font-semibold tracking-wider uppercase">
+              for amity
+            </span>
+          )}
         </Link>
 
         {/* PC UI (lg+): Clean text links directly on transparent background with active indicator */}
@@ -78,7 +88,7 @@ export default function HeaderNav() {
         </div>
 
         {/* Right Action & Profile Icon & Phone/Tablet Menu Toggle */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 ml-auto lg:ml-0">
           <button
             type="button"
             onClick={() => setCommunityModalOpen(true)}
@@ -87,12 +97,24 @@ export default function HeaderNav() {
             JOIN COMMUNITY
           </button>
 
-          {/* Profile Icon Link - Rightmost */}
+          {/* Notices Bell Icon Link - Mobile/Tablet only (hidden when already on /notices) */}
+          {pathname !== '/notices' && (
+            <Link
+              href="/notices"
+              aria-label="Campus Notices"
+              title="Campus Notices"
+              className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 bg-white/15 text-white hover:bg-white/25 hover:text-white border border-white/20"
+            >
+              <Bell size={17} className="stroke-[2.5]" />
+            </Link>
+          )}
+
+          {/* Profile Icon Link - Rightmost (Desktop only) */}
           <Link
             href="/profile"
             aria-label="Profile Dashboard"
             title="Leader & Founder Profile"
-            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
+            className={`hidden lg:flex w-9 h-9 rounded-full items-center justify-center shrink-0 transition-all duration-200 ${
               pathname === '/profile'
                 ? 'bg-white text-[#E11D48] shadow-md scale-105'
                 : 'bg-white/15 text-white hover:bg-white/25 hover:text-white border border-white/20'
@@ -135,7 +157,10 @@ export default function HeaderNav() {
               </button>
             </div>
 
-            {navLinks.map((link) => {
+            {[
+              { href: '/profile', label: 'Profile' },
+              { href: '/developers', label: 'Developers' },
+            ].map((link) => {
               const isActive = pathname === link.href;
               return (
                 <Link
@@ -147,14 +172,8 @@ export default function HeaderNav() {
                   }`}
                 >
                   <span className="flex items-center gap-1.5">
-                    {link.iconMoney && <span className="text-xs">💸</span>}
                     <span>{link.label}</span>
                   </span>
-                  {link.comingSoon && (
-                    <span className="font-righteous text-[9px] uppercase bg-[#FEF08A] text-[#881337] px-1.5 py-0.5 rounded ml-1">
-                      SOON
-                    </span>
-                  )}
                 </Link>
               );
             })}

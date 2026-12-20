@@ -19,6 +19,7 @@ import {
   UploadCloud
 } from 'lucide-react';
 import Footer from '../../components/Footer';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 
 export default function ProfilePage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -34,24 +35,47 @@ export default function ProfilePage() {
     secretCode: ''
   });
   const [statusMsg, setStatusMsg] = useState(null);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.name || !formData.organization || !formData.secretCode) {
-      setStatusMsg({ type: 'error', text: 'Saare required fields aur verification code bharo pehle!' });
+    if (!formData.name || !formData.organization) {
+      setStatusMsg({ type: 'error', text: 'Saare required fields bharo pehle!' });
       return;
     }
 
-    // Verification check for Club Leader vs Dhanda Owner
-    const validCodes = ['BANTU2026', 'AMITYCLUB', 'DHANDA69', 'WYRCAN', 'JETHALAL', 'JETHALAL.DAS'];
-    if (!validCodes.includes(formData.secretCode.trim().toUpperCase())) {
-      setStatusMsg({ 
-        type: 'error', 
-        text: 'Access Denied! Invalid passcode. For getting the passcode you need to send a message on @jethalal.das Instagram handle.' 
-      });
-      return;
+    setSubmitting(true);
+    setStatusMsg(null);
+
+    // Save to Supabase if configured
+    if (isSupabaseConfigured && supabase) {
+      const { error } = await supabase.from('profile_submissions').insert([
+        {
+          profile_type: profileType,
+          name: formData.name.trim(),
+          role: formData.role.trim(),
+          organization: formData.organization.trim(),
+          whatsapp: formData.whatsapp.trim() || null,
+          instagram: formData.instagram.trim() || null,
+          category: formData.category || null,
+          description: formData.description.trim() || null,
+          passcode_used: null,
+          status: 'pending'
+        }
+      ]);
+
+      if (error) {
+        console.error('Supabase insert error:', error);
+        setSubmitting(false);
+        setStatusMsg({
+          type: 'error',
+          text: `Could not save to database: ${error.message}`
+        });
+        return;
+      }
     }
 
+    setSubmitting(false);
     setStatusMsg({ 
       type: 'success', 
       text: `Badhai ho ${formData.name}! ${profileType === 'club' ? 'Club Leader' : 'Dhanda Owner'} profile submission receive ho gaya hai. Team verify karke 2 ghante mein live karegi.` 
@@ -77,7 +101,7 @@ export default function ProfilePage() {
     <div className="bg-[#E11D48] min-h-screen text-[#000000] flex flex-col font-sans select-none selection:bg-[#FFFDF5] selection:text-[#E11D48]">
       
       {/* 1. HERO SECTION */}
-      <section className="arc-grain-red text-white pb-16 relative overflow-hidden">
+      <section className="arc-grain-red text-white pb-9 sm:pb-16 relative overflow-hidden">
         {/* Blended Profile Hero Background Image */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <img
@@ -88,28 +112,28 @@ export default function ProfilePage() {
           <div className="absolute inset-0 bg-gradient-to-b from-[#E11D48] via-[#E11D48]/55 to-[#E11D48]/85" />
         </div>
 
-        <div className="relative z-10 max-w-4xl mx-auto pt-8 pb-12 text-center flex flex-col items-center px-4">
-          <div className="inline-flex items-center gap-2 bg-[#881337] px-4 py-1.5 rounded-full font-arc-mono text-xs uppercase tracking-wider text-[#FFFDF5] mb-4 border border-white/15">
-            <Crown size={13} className="text-[#FEF08A]" />
-            <span>EXCLUSIVE LEADERSHIP & FOUNDER REGISTRY</span>
+        <div className="relative z-10 max-w-4xl mx-auto pt-4 sm:pt-8 pb-5 sm:pb-12 text-center flex flex-col items-center px-4">
+          <div className="inline-flex items-center gap-1.5 bg-[#881337] px-3 py-1 sm:px-4 sm:py-1.5 rounded-full font-sans text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#FFFDF5] mb-2.5 sm:mb-4 border border-white/15">
+            <Crown size={12} className="text-[#FEF08A]" />
+            <span>Leaders &amp; Founders</span>
           </div>
 
-          <h1 className="font-arc-display text-white text-3xl sm:text-5xl md:text-[60px] leading-[1.08] max-w-3xl mb-6 font-black">
-            “Sirf Leaders aur Dhanda Owners ke liye.”
+          <h1 className="font-arc-display text-white text-2xl sm:text-5xl md:text-[56px] leading-[1.08] max-w-3xl mb-2.5 sm:mb-4 font-black">
+            Leaders &amp; Dhanda Owners
           </h1>
 
-          <p className="text-white/90 text-base sm:text-lg max-w-xl mx-auto font-normal leading-relaxed mb-8">
-            Regular crowd ke liye feed open hai. Profile creation sirf verified Amity Club Heads aur campus startup/dhanda owners ke liye reserved hai.
+          <p className="text-white/90 text-[12.5px] sm:text-base max-w-md mx-auto font-normal leading-snug sm:leading-relaxed mb-4 sm:mb-6">
+            Verified Amity club heads &amp; campus founders.
           </p>
 
           {/* Trigger Button to Open Modal */}
           <button
             onClick={() => setIsModalOpen(true)}
-            className="group inline-flex items-center gap-3 bg-[#FFFDF5] text-[#881337] hover:bg-[#FEF08A] font-arc-display font-black text-sm uppercase tracking-wider px-8 py-4 rounded-full shadow-[0_15px_35px_rgba(0,0,0,0.3)] transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
+            className="group inline-flex items-center gap-2 bg-[#FFFDF5] text-[#881337] hover:bg-[#FEF08A] font-arc-display font-black text-[11px] sm:text-sm uppercase tracking-wider px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-full shadow-[0_10px_24px_rgba(0,0,0,0.25)] transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer"
           >
-            <User size={18} className="stroke-[2.5]" />
-            <span>CREATE OFFICIAL PROFILE</span>
-            <span className="w-6 h-6 rounded-full bg-[#881337] text-white flex items-center justify-center group-hover:translate-x-1 transition-transform text-xs">
+            <User size={15} className="stroke-[2.5]" />
+            <span>Create Profile</span>
+            <span className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#881337] text-white flex items-center justify-center group-hover:translate-x-1 transition-transform text-[11px]">
               →
             </span>
           </button>
@@ -119,85 +143,84 @@ export default function ProfilePage() {
       </section>
 
       {/* 2. EXPLANATION / ACCESS RULES CARDS */}
-      <div className="bg-[#FFFDF5] flex-1 py-16 px-6 sm:px-12">
-        <div className="max-w-5xl mx-auto">
+      <div className="bg-[#FFFDF5] flex-1 py-10 sm:py-14 pb-28 md:pb-16 px-5 sm:px-12">
+        <div className="max-w-4xl mx-auto">
           
-          <div className="text-center max-w-2xl mx-auto mb-12">
-            <span className="font-arc-mono text-xs font-bold text-[#E11D48] uppercase tracking-wider block mb-2">
-              STRICT GATEKEEPING · ZERO SPAM
+          <div className="text-center max-w-xl mx-auto mb-8">
+            <span className="font-sans text-[11px] font-bold text-[#E11D48] uppercase tracking-[0.18em] block mb-1.5">
+              Verified Only
             </span>
-            <h2 className="font-arc-display text-3xl sm:text-4xl text-[#000000] font-black tracking-tight">
-              Kisko profile banane ki azaadi hai?
+            <h2 className="font-arc-display text-2xl sm:text-4xl text-[#000000] font-black tracking-tight">
+              Who can join?
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 mb-8">
             
             {/* Box 1: Club Leaders */}
-            <div className="bg-white rounded-[32px] p-8 border-2 border-black shadow-[6px_6px_0px_#000000] flex flex-col justify-between">
+            <div className="bg-white rounded-[26px] p-6 border-2 border-black shadow-[5px_5px_0px_#000000] flex flex-col justify-between">
               <div>
-                <div className="w-14 h-14 rounded-2xl bg-[#FFE4E6] text-[#E11D48] flex items-center justify-center text-2xl mb-6 shadow-sm border border-[#FECDD3]">
-                  👑
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-11 h-11 rounded-2xl bg-[#FFE4E6] text-[#E11D48] flex items-center justify-center text-xl shadow-sm border border-[#FECDD3]">
+                    👑
+                  </div>
+                  <span className="bg-[#FFE4E6] text-[#881337] text-[10.5px] font-sans font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                    Club Leaders
+                  </span>
                 </div>
-                <div className="inline-block bg-[#FFE4E6] text-[#881337] text-[11px] font-arc-mono font-bold px-3 py-1 rounded-full uppercase mb-3">
-                  Tier 1: Club Leadership
-                </div>
-                <h3 className="font-arc-display text-2xl font-black text-[#000000] mb-3">
-                  Campus Society Presidents & Leads
+                <h3 className="font-arc-display text-xl font-black text-[#000000] mb-1.5">
+                  Society Heads &amp; Leads
                 </h3>
-                <p className="font-sans text-sm text-[#475569] leading-relaxed mb-6 font-medium">
-                  Turing, Cadence, E-Cell, NatyaRang, Rotaract ya kisi bhi officially verified Amity Kolkata society ke leads. Auditions post karo aur core recruitment manage karo.
+                <p className="font-sans text-sm text-[#475569] leading-relaxed mb-5 font-medium">
+                  Post auditions &amp; manage recruitment.
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-black/10 flex items-center justify-between text-xs font-arc-mono font-bold text-[#E11D48]">
-                <span>REQUIRES VERIFIED AMITY LEAD CODE</span>
-                <span>★ 100% EXCLUSIVE</span>
+              <div className="pt-3 border-t border-black/10 text-[11px] font-sans font-bold uppercase tracking-wider text-[#E11D48]">
+                Requires Amity Lead Code
               </div>
             </div>
 
             {/* Box 2: Dhanda / Startup Founders */}
-            <div className="bg-white rounded-[32px] p-8 border-2 border-black shadow-[6px_6px_0px_#000000] flex flex-col justify-between">
+            <div className="bg-white rounded-[26px] p-6 border-2 border-black shadow-[5px_5px_0px_#000000] flex flex-col justify-between">
               <div>
-                <div className="w-14 h-14 rounded-2xl bg-[#FEF08A] text-[#881337] flex items-center justify-center text-2xl mb-6 shadow-sm border border-[#FACC15]">
-                  🚀
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-11 h-11 rounded-2xl bg-[#FEF08A] text-[#881337] flex items-center justify-center text-xl shadow-sm border border-[#FACC15]">
+                    🚀
+                  </div>
+                  <span className="bg-[#FEF08A] text-[#881337] text-[10.5px] font-sans font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                    Dhanda Owners
+                  </span>
                 </div>
-                <div className="inline-block bg-[#FEF08A] text-[#881337] text-[11px] font-arc-mono font-bold px-3 py-1 rounded-full uppercase mb-3">
-                  Tier 2: Dhanda / Startups
-                </div>
-                <h3 className="font-arc-display text-2xl font-black text-[#000000] mb-3">
-                  Student Founders & Freelance Agencies
+                <h3 className="font-arc-display text-xl font-black text-[#000000] mb-1.5">
+                  Founders &amp; Freelancers
                 </h3>
-                <p className="font-sans text-sm text-[#475569] leading-relaxed mb-6 font-medium">
-                  Hostel mein chal raha tiffin business, photography studio, campus streetwear brand, software agency (like wyrcan.io), ya tech startup. Hire talent & get clients.
+                <p className="font-sans text-sm text-[#475569] leading-relaxed mb-5 font-medium">
+                  List your startup, stall, or side hustle.
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-black/10 flex items-center justify-between text-xs font-arc-mono font-bold text-[#881337]">
-                <span>REQUIRES ACTIVE VENTURE PROOF</span>
-                <span>⚡ ZERO BROKERS</span>
+              <div className="pt-3 border-t border-black/10 text-[11px] font-sans font-bold uppercase tracking-wider text-[#881337]">
+                Requires Venture Proof
               </div>
             </div>
 
           </div>
 
           {/* Quick Info Box */}
-          <div className="bg-[#FFF1F2] border-2 border-dashed border-[#E11D48]/40 rounded-3xl p-6 sm:p-8 text-center max-w-2xl mx-auto">
-            <Lock size={24} className="text-[#E11D48] mx-auto mb-3" />
-            <h4 className="font-arc-display font-black text-lg text-[#000000] mb-2">
-              Normal students ke liye kya hai?
-            </h4>
-            <p className="font-sans text-sm text-[#475569] leading-relaxed">
-              Normal Amitians ko account banane ka koi jhanjhat nahi hai. Saare events, club applications, gazette notices aur Choto Bantu AI bina kisi login ya registration ke 100% free accessible hain!
+          <div className="bg-[#FFF1F2] border-2 border-dashed border-[#E11D48]/35 rounded-2xl px-5 py-4 flex items-center justify-center gap-2.5 text-center max-w-xl mx-auto">
+            <Lock size={16} className="text-[#E11D48] shrink-0" />
+            <p className="font-sans text-xs sm:text-sm text-[#334155] font-semibold">
+              Regular students? No login needed. Everything is free.
             </p>
           </div>
 
         </div>
       </div>
 
-      {/* 3. SPLIT POPUP MODAL DIALOGUE BOX (Left Pixelated Art + Right Centralized Form) */}
+      {/* 3. PROFILE CREATION MODAL (Mobile Bottom Sheet / Desktop 2-Column Split) */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-end lg:items-center justify-center p-0 lg:p-6 overflow-hidden">
           
           {/* Backdrop Blur */}
           <div 
@@ -205,19 +228,25 @@ export default function ProfilePage() {
             onClick={() => setIsModalOpen(false)}
           />
 
-          {/* Dialog Container: Compact 2-Column Split */}
-          <div className="relative w-full max-w-3xl bg-[#FFFDF5] rounded-[32px] border-[3px] border-black shadow-[10px_10px_0px_#000000] z-10 my-4 overflow-hidden animate-nav-pop grid grid-cols-1 lg:grid-cols-12 max-h-[88vh] overflow-y-auto lg:overflow-visible">
+          {/* Sheet / Dialog Container */}
+          <div className="relative w-full lg:max-w-3xl bg-[#FFFDF5] rounded-t-[28px] rounded-b-none lg:rounded-[32px] border-t-[3px] border-x-[3px] border-b-0 lg:border-[3px] border-black shadow-[0_-10px_35px_rgba(0,0,0,0.28)] lg:shadow-[10px_10px_0px_#000000] z-10 my-0 lg:my-4 animate-nav-pop grid grid-cols-1 lg:grid-cols-12 max-h-[90vh] overflow-y-auto no-scrollbar lg:overflow-visible">
             
+            {/* Mobile Drag Handle Bar */}
+            <div className="lg:hidden sticky top-0 z-20 flex justify-center pt-2.5 pb-1 bg-[#FFFDF5] rounded-t-[28px] col-span-1">
+              <span className="w-11 h-1.5 rounded-full bg-black/15" />
+            </div>
+
             {/* Top Close Button */}
             <button
               onClick={() => setIsModalOpen(false)}
-              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-black/5 hover:bg-black/15 flex items-center justify-center text-black transition-colors cursor-pointer"
+              aria-label="Close"
+              className="absolute top-3.5 right-4 lg:top-4 lg:right-4 z-30 w-9 h-9 rounded-full bg-black/5 hover:bg-black/15 flex items-center justify-center text-black transition-colors cursor-pointer"
             >
               <X size={18} />
             </button>
 
-            {/* ================= LEFT COLUMN: Pixelated / Minecraft-style Image Placeholder ================= */}
-            <div className="lg:col-span-5 bg-gradient-to-br from-[#881337] via-[#9F1239] to-[#E11D48] p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-black">
+            {/* ================= LEFT COLUMN: Pixelated Art (Desktop only) ================= */}
+            <div className="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#881337] via-[#9F1239] to-[#E11D48] p-6 flex-col justify-between relative overflow-hidden border-r-2 border-black">
               
               {/* Pixelated 8-Bit Grid Mesh overlay */}
               <div 
@@ -276,8 +305,8 @@ export default function ProfilePage() {
                   </span>
                 </div>
 
-                <p className="font-arc-mono text-xs text-white/90 mt-4 max-w-xs font-semibold leading-relaxed">
-                  Only verified club bhaiyas & dhanda founders receive this badge on campus.
+                <p className="font-sans text-xs text-white/90 mt-3 max-w-[200px] font-semibold">
+                  Verified badges only.
                 </p>
               </div>
 
@@ -293,26 +322,26 @@ export default function ProfilePage() {
             </div>
 
             {/* ================= RIGHT COLUMN: Centralized Content & Profile Form ================= */}
-            <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-center items-center text-center">
+            <div className="lg:col-span-7 px-5 pt-2 pb-8 lg:p-6 flex flex-col justify-center items-center text-center">
               
               {/* Centralized AFTERCLASS Wordmark Mention */}
-              <div className="w-full flex flex-col items-center mb-4">
-                <span className="font-arc-mono text-[11px] font-bold text-[#E11D48] uppercase tracking-[0.22em] mb-1">
-                  OFFICIAL ONBOARDING
+              <div className="w-full flex flex-col items-center mb-3 lg:mb-4">
+                <span className="font-sans text-[10px] lg:text-[11px] font-bold text-[#E11D48] uppercase tracking-[0.2em] mb-0.5">
+                  Official Onboarding
                 </span>
                 
                 {/* Centralized Brand Mention */}
-                <h2 className="font-arc-display text-4xl sm:text-5xl font-black text-black tracking-tight leading-none">
+                <h2 className="font-arc-display text-3xl lg:text-5xl font-black text-black tracking-tight leading-none">
                   afterclass
                 </h2>
                 
-                <span className="font-arc-mono text-xs font-semibold text-black/60 uppercase tracking-widest mt-1">
+                <span className="font-sans text-[11px] font-semibold text-black/55 uppercase tracking-wider mt-1">
                   for amity university kolkata
                 </span>
               </div>
 
-              <p className="text-xs sm:text-sm font-sans text-[#475569] max-w-md font-medium leading-relaxed mb-6">
-                Fill your venture or club details. Access is strictly gated through student council verification passcode.
+              <p className="text-xs lg:text-sm font-sans text-[#475569] max-w-sm font-medium mb-3.5 lg:mb-4">
+                Enter your details to submit for review.
               </p>
 
               {/* Centralized Role Switcher: Club Leader vs Dhanda Owner */}
@@ -431,37 +460,6 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
-                {/* Secret Passcode Box with @jethalal.das Instagram instruction */}
-                <div className="bg-[#FEF08A]/70 p-4 rounded-2xl border-2 border-black/20 shadow-xs">
-                  <div className="flex items-center justify-between gap-2 mb-2">
-                    <label className="font-arc-display font-black text-xs text-black flex items-center gap-1.5 tracking-tight">
-                      <Lock size={13} className="text-[#E11D48] stroke-[2.5]" />
-                      <span>Secret Verification Passcode *</span>
-                    </label>
-                    <a
-                      href="https://instagram.com/jethalal.das"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-sans text-xs font-bold text-[#E11D48] hover:text-[#881337] transition-colors flex items-center gap-1 bg-white/80 px-2.5 py-0.5 rounded-full border border-[#E11D48]/30 shadow-2xs"
-                    >
-                      <span>DM @jethalal.das for code ↗</span>
-                    </a>
-                  </div>
-
-                  <input
-                    type="text"
-                    required
-                    placeholder="Enter passcode from @jethalal.das"
-                    value={formData.secretCode}
-                    onChange={(e) => setFormData({ ...formData, secretCode: e.target.value })}
-                    className="w-full bg-white border-2 border-black/40 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-sans font-medium text-black focus:border-[#E11D48] outline-none shadow-inner"
-                  />
-
-                  <p className="font-sans text-[11.5px] text-[#475569] font-medium mt-2 leading-relaxed">
-                    For getting the passcode, send a quick DM to <a href="https://instagram.com/jethalal.das" target="_blank" rel="noopener noreferrer" className="font-bold text-[#E11D48] hover:underline">@jethalal.das</a> on Instagram.
-                  </p>
-                </div>
-
                 {/* Buttons */}
                 <div className="pt-2 flex items-center justify-center gap-3">
                   <button
@@ -474,9 +472,10 @@ export default function ProfilePage() {
 
                   <button
                     type="submit"
-                    className="flex-1 py-3 px-5 rounded-xl bg-[#E11D48] hover:bg-[#881337] text-white font-arc-display font-black text-xs sm:text-sm uppercase tracking-wider shadow-[3px_3px_0px_#000000] border-2 border-black active:translate-x-0.5 active:translate-y-0.5 cursor-pointer transition-all text-center"
+                    disabled={submitting}
+                    className="flex-1 py-3 px-5 rounded-xl bg-[#E11D48] hover:bg-[#881337] disabled:opacity-60 text-white font-arc-display font-black text-xs sm:text-sm uppercase tracking-wider shadow-[3px_3px_0px_#000000] border-2 border-black active:translate-x-0.5 active:translate-y-0.5 cursor-pointer transition-all text-center"
                   >
-                    Verify & Create Profile →
+                    {submitting ? 'Submitting...' : 'Verify & Submit →'}
                   </button>
                 </div>
 

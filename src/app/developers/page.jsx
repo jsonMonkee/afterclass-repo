@@ -49,7 +49,7 @@ export default function DevelopersPage() {
     <div className="bg-[#E11D48] min-h-screen text-[#000000] flex flex-col font-sans select-none selection:bg-[#FFFDF5] selection:text-[#E11D48]">
       
       {/* 1. Header Banner */}
-      <section className="arc-grain-red text-white pt-8 pb-16 px-6 sm:px-12 relative overflow-hidden">
+      <section className="arc-grain-red text-white pt-4 sm:pt-8 pb-8 sm:pb-16 px-5 sm:px-12 relative overflow-hidden">
         <div className="max-w-4xl mx-auto text-center">
           <div className="inline-block bg-[#881337] border border-white/20 rounded-full px-4 py-1.5 font-arc-mono text-xs uppercase tracking-wider text-white mb-6">
             Hi,Lol

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Share2, Check, X, Calendar, Users } from 'lucide-react';
+import { ArrowUpRight, Share2, Check, X, Calendar, MapPin, Users } from 'lucide-react';
 
 const EVENT_THEMES = [
   // 1. Red-colored card
@@ -204,31 +204,57 @@ export default function SocialEventCard({ event }) {
               {event.description || `Organised by ${event.club} · Amity University Kolkata`}
             </p>
 
-            {/* Pill Info Box (Full Schedule & Full Location visible without cutoff) */}
+            {/* Two-Row Ticket-Style Info Box */}
             <div
-              className="relative z-10 bg-white border-2 rounded-[22px] px-4 py-3 flex items-center gap-3 mb-5"
+              className="relative z-10 bg-white border-2 rounded-2xl overflow-hidden mb-5"
               style={{ borderColor: t.dark, boxShadow: `3px 3px 0px ${t.dark}` }}
             >
-              <div
-                className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-                style={{ backgroundColor: t.iconBg, color: t.accent }}
-              >
-                <Calendar size={18} className="stroke-[2.4]" />
-              </div>
-              <div className="w-px h-9 bg-black/10 shrink-0" />
-              <div className="min-w-0 text-left flex-1">
-                <span className="block font-arc-mono text-[10px] font-black uppercase tracking-wider" style={{ color: t.accent }}>
-                  EVENT SCHEDULE:
+              {/* Date & Time Row */}
+              <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                    style={{ backgroundColor: t.iconBg, color: t.accent }}
+                  >
+                    <Calendar size={15} className="stroke-[2.4]" />
+                  </div>
+                  <div className="min-w-0 text-left">
+                    <span className="block font-sans text-[9.5px] font-bold uppercase tracking-[0.14em]" style={{ color: t.accent }}>
+                      When
+                    </span>
+                    <span className="block font-sans text-[13px] font-bold text-[#140508] leading-tight">
+                      {event.date}
+                    </span>
+                  </div>
+                </div>
+
+                <span
+                  className="shrink-0 font-sans text-[11px] font-extrabold px-2.5 py-1 rounded-full tabular-nums"
+                  style={{ backgroundColor: t.iconBg, color: t.dark }}
+                >
+                  {startTime}
                 </span>
-                <span className="block font-sans text-xs font-bold text-[#140508] leading-snug">
-                  {event.date} · {startTime}
-                </span>
-                {event.venue && (
-                  <span className="block font-sans text-[11.5px] font-semibold text-[#475569] leading-snug mt-0.5">
-                    📍 {event.venue}
-                  </span>
-                )}
               </div>
+
+              {/* Venue Row */}
+              {event.venue && (
+                <div className="px-3.5 py-2.5 border-t border-dashed border-black/12 flex items-start gap-2.5 bg-[#FFFDF5]/60">
+                  <div
+                    className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                    style={{ backgroundColor: t.iconBg, color: t.accent }}
+                  >
+                    <MapPin size={15} className="stroke-[2.4]" />
+                  </div>
+                  <div className="min-w-0 text-left flex-1">
+                    <span className="block font-sans text-[9.5px] font-bold uppercase tracking-[0.14em]" style={{ color: t.accent }}>
+                      Where
+                    </span>
+                    <span className="block font-sans text-[12px] font-semibold text-[#334155] leading-snug">
+                      {event.venue}
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Bottom Row: Club Organiser + CTA Button */}

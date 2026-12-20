@@ -24,7 +24,7 @@ const SUGGESTED_QUESTIONS = [
 const INITIAL_MESSAGES = [
   {
     sender: 'bot',
-    text: "Hey! Main Choto Bantu hoon — tumhara Amity campus AI companion 🍌 Ask me anything about fests, clubs, canteen food, ya exams!",
+    text: "Hey! Main Choto Bantu hoon 🍌 tumhara Amity campus AI companion. Ask me anything about fests, clubs, canteen food, ya exams!",
     time: "Just now"
   }
 ];
@@ -185,19 +185,6 @@ export default function DiaChatbot() {
                   Amity Kolkata Companion
                 </p>
               </div>
-            </div>
-
-            {/* Announcement Ticker + Yellow TODAY Sticky Note */}
-            <div className="relative z-20 px-4 pt-3.5 pb-2 flex items-center justify-between gap-2 shrink-0">
-              <div className="flex-1 min-w-0 bg-white/75 border border-[#E11D48]/30 rounded-full px-3 py-1.5 flex items-center gap-2 shadow-2xs">
-                <Calendar size={13} className="text-[#E11D48] shrink-0" />
-                <span className="text-[11px] font-sans font-bold text-[#881337] truncate">
-                  Campus live: 3 fests & auditions active
-                </span>
-              </div>
-              <span className="shrink-0 bg-[#FDE047] text-[#881337] font-arc-mono font-black text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-md shadow-sm rotate-[3deg] border border-[#FACC15]">
-                TODAY
-              </span>
             </div>
 
             {/* Messages Feed (Magazine / Sticker Cards) */}

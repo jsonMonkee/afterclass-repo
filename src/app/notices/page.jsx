@@ -1,135 +1,127 @@
 'use client';
 
 import React from 'react';
-import { Bell, ShieldCheck, Calendar, Stamp } from 'lucide-react';
-import { notices } from '../../data/amityData';
+import { useApp } from '../../context/AppContext';
 import Footer from '../../components/Footer';
 
 export default function NoticesPage() {
+  const { communityNotices } = useApp();
+
   return (
-    <div className="bg-[#E11D48] min-h-screen text-[#000000] flex flex-col font-sans select-none selection:bg-[#FFFDF5] selection:text-[#E11D48]">
-      
+    <div className="bg-[#E11D48] min-h-screen text-[#0F172A] flex flex-col font-sans select-none selection:bg-[#FFFDF5] selection:text-[#E11D48]">
+
       {/* 1. Header Banner */}
-      <section className="arc-grain-red text-white pt-8 pb-16 px-6 sm:px-12 relative overflow-hidden">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 bg-[#881337] px-3.5 py-1 rounded-full font-arc-mono text-xs uppercase tracking-wider text-[#FFFDF5] mb-4 border border-white/15">
-            <Bell size={13} />
-            <span>OFFICIAL CAMPUS GAZETTE</span>
-          </div>
-          <h1 className="font-arc-display text-white text-3xl sm:text-5xl md:text-6xl mb-4 leading-tight">
-            “Authorized notices from the Amity community.”
+      <section className="arc-grain-red text-white pt-3 sm:pt-8 pb-8 sm:pb-14 px-5 sm:px-12 relative overflow-hidden">
+        <div className="max-w-2xl mx-auto text-center">
+          <p className="font-sans text-[11px] font-semibold uppercase tracking-[0.22em] text-white/75 mb-2.5">
+            UPDATES &amp; DISPATCH · 2026
+          </p>
+          <h1 className="font-arc-display text-white text-3xl sm:text-5xl font-black mb-3 leading-[1.1] tracking-tight">
+            Notices &amp; Updates
           </h1>
-          <p className="text-white/90 text-base sm:text-lg max-w-xl mx-auto font-normal leading-relaxed">
-            Koi botla admin nahi hai, sab students manage kar rahe hain updates. Directly from students, for students — verified circulars and urgent campus buzz.
+          <p className="text-white/85 text-sm sm:text-[15.5px] max-w-md mx-auto font-normal leading-relaxed">
+            Events, clubs, Dhanda drops, ya koi bhi community update ✨ seedha Afterclass team se.
           </p>
         </div>
 
         <div className="scallop-bottom-cream"></div>
       </section>
 
-      {/* 2. Main Content Area: Full-Width 2-Column Editorial Grid */}
-      <div className="bg-[#FFFDF5] flex-1 py-12 px-4 sm:px-8 lg:px-12">
-        <div className="max-w-7xl mx-auto">
-          
-          <div className="flex items-center justify-between border-b border-black/10 pb-4 mb-8">
-            <span className="font-arc-mono text-xs font-bold text-[#E11D48] uppercase tracking-wider flex items-center gap-2">
-              <Stamp size={14} />
-              <span>OFFICIAL POSTAL DISPATCHES · 2026</span>
-            </span>
-            <span className="font-arc-mono text-xs text-[#71717A]">
-              {notices.length} Active Circulars
-            </span>
-          </div>
+      {/* 2. Connected Vertical Timeline Feed on Warm Cream */}
+      <main className="bg-[#FFFDF5] flex-1 pt-6 sm:pt-10 pb-28 md:pb-16 px-4 sm:px-8">
+        <div className="max-w-2xl mx-auto">
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-            {notices.map((notice, idx) => {
-              const isLeftCol = idx % 2 === 0;
-              const vectorVariant = idx % 3;
+          {/* Connected Thread Items */}
+          <div>
+            {communityNotices.map((notice, idx) => {
+              const isLast = idx === communityNotices.length - 1;
+              // Parse "Dec 19, 2026" -> month: "DEC", day: "19"
+              const dateMatch = (notice.date || '').match(/^([A-Za-z]+)\s+(\d+)/);
+              const monthLabel = dateMatch ? dateMatch[1].toUpperCase() : '';
+              const dayLabel = dateMatch ? dateMatch[2] : (notice.date || '');
 
               return (
-                <div
+                <article
                   key={notice.id}
-                  className={`relative bg-white rounded-[28px] border-2 ${
-                    isLeftCol
-                      ? 'border-[#E11D48]/25 md:-rotate-[0.6deg]'
-                      : 'border-[#881337]/20 md:rotate-[0.6deg] md:translate-y-2'
-                  } hover:rotate-0 hover:translate-y-0 hover:border-[#E11D48] p-6 sm:p-7 shadow-[0_12px_30px_rgba(225,29,72,0.08)] hover:shadow-[0_18px_40px_rgba(225,29,72,0.16)] transition-all duration-300 group font-arc-display overflow-hidden flex flex-col justify-between`}
+                  className="group relative flex gap-4 sm:gap-6"
                 >
-                  {/* Playful Vector Graphics (Laptop, Bag, Hat) */}
-                  <div className="absolute -bottom-2 -right-2 w-24 h-24 sm:w-28 sm:h-28 opacity-[0.12] group-hover:opacity-25 transition-opacity pointer-events-none text-[#E11D48]">
-                    {vectorVariant === 0 && (
-                      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="10" y="14" width="44" height="28" rx="3" fill="#FEF08A" fillOpacity="0.4" />
-                        <path d="M4 46h56l-4 6H8l-4-6z" fill="currentColor" fillOpacity="0.2" />
-                        <path d="M22 28h20M26 22h12" />
-                      </svg>
-                    )}
-                    {vectorVariant === 1 && (
-                      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M20 20V14a12 12 0 0 1 24 0v6" />
-                        <rect x="14" y="20" width="36" height="34" rx="8" fill="#FEF08A" fillOpacity="0.4" />
-                        <rect x="20" y="34" width="24" height="14" rx="3" fill="currentColor" fillOpacity="0.15" />
-                        <path d="M26 27h12" />
-                      </svg>
-                    )}
-                    {vectorVariant === 2 && (
-                      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                        <ellipse cx="32" cy="42" rx="26" ry="7" fill="#FEF08A" fillOpacity="0.45" />
-                        <path d="M18 40c0-12 6-22 14-22s14 10 14 22" fill="currentColor" fillOpacity="0.15" />
-                        <path d="M18 34c8 3 20 3 28 0" stroke="#881337" />
+                  {/* Left Rail: Rounded Date/Time Badge + S-Curved Dotted Connector */}
+                  <div className="relative flex flex-col items-center shrink-0 w-[64px] sm:w-[70px]">
+                    {/* Date & Time Pill Badge */}
+                    <div className="relative z-10 mt-5 w-[62px] sm:w-[66px] rounded-[20px] bg-[#E11D48] text-white px-1.5 pt-2.5 pb-2 flex flex-col items-center justify-center text-center shadow-[0_6px_16px_rgba(225,29,72,0.22)] group-hover:scale-[1.03] transition-transform duration-200">
+                      <span className="font-sans text-[22px] sm:text-[24px] font-bold leading-none tabular-nums">
+                        {dayLabel}
+                      </span>
+                      {monthLabel && (
+                        <span className="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-white/95 leading-none mt-1 mb-2">
+                          {monthLabel}
+                        </span>
+                      )}
+                      {notice.timestamp && (
+                        <span className="w-full font-sans text-[8.5px] font-semibold text-white bg-white/25 rounded-full px-1 py-1 leading-none tabular-nums whitespace-nowrap">
+                          {notice.timestamp}
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Detached S-curved dotted connector between date badges */}
+                    {!isLast && (
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 28 56"
+                        preserveAspectRatio="none"
+                        className="w-7 flex-1 min-h-[28px] my-2 text-[#E11D48]/35 pointer-events-none"
+                        fill="none"
+                      >
+                        <path
+                          d={
+                            idx % 2 === 0
+                              ? 'M14 2 C24 14, 4 42, 14 54'
+                              : 'M14 2 C4 14, 24 42, 14 54'
+                          }
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeDasharray="2 5"
+                        />
                       </svg>
                     )}
                   </div>
 
-                  <div>
-                    {/* Top Row: Stamp Postal Markings & Date */}
-                    <div className="flex flex-wrap items-center justify-between gap-3 mb-3.5 relative z-10">
-                      <div className="flex items-center gap-2">
-                        <span className="bg-[#E11D48] text-white text-[10.5px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-xs">
-                          ★ {notice.badge}
-                        </span>
-
-                        {notice.pinned && (
-                          <span className="bg-[#FEF08A] text-[#881337] text-[10.5px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider border border-[#FACC15]">
-                            PINNED
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-1.5 text-xs text-[#881337] font-bold bg-[#FFF1F2] px-3 py-1 rounded-full border border-[#FFE4E6]">
-                        <Calendar size={13} className="text-[#E11D48]" />
-                        <span>{notice.date}</span>
-                      </div>
+                  {/* Post Content */}
+                  <div className={`flex-1 min-w-0 py-6 ${!isLast ? 'border-b border-[#881337]/10' : ''}`}>
+                    {/* Title + @afterclass Inline */}
+                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mb-1.5">
+                      <h2 className="font-sans text-[16px] sm:text-[17px] font-bold text-[#0F172A] leading-snug tracking-[-0.015em] group-hover:text-[#881337] transition-colors">
+                        {notice.title}
+                      </h2>
+                      <span className="font-sans text-[12.5px] font-medium text-[#64748B] shrink-0">
+                        @afterclass
+                      </span>
                     </div>
 
-                    {/* Title */}
-                    <h2 className="font-black text-xl sm:text-[22px] text-[#000000] mb-2.5 leading-snug group-hover:text-[#E11D48] transition-colors relative z-10">
-                      {notice.title}
-                    </h2>
-
-                    {/* Content excerpt */}
-                    <p className="font-sans text-sm text-[#4B5563] leading-relaxed mb-5 font-medium relative z-10">
+                    {/* Body Copy */}
+                    <p className="font-sans text-[14.5px] sm:text-[15px] text-[#334155] leading-[1.6] mb-2.5 whitespace-pre-line max-w-[60ch]">
                       {notice.content}
                     </p>
-                  </div>
 
-                  {/* Bottom Strip */}
-                  <div className="pt-3.5 border-t border-dashed border-black/10 flex items-center justify-between text-xs relative z-10">
-                    <div className="flex items-center gap-2 text-[#881337] font-bold">
-                      <span className="w-5 h-5 rounded-full bg-[#FFE4E6] flex items-center justify-center text-[#E11D48]">
-                        <ShieldCheck size={13} />
+                    {/* Minimal Hashtag */}
+                    {notice.badge && (
+                      <span className="inline-block font-sans text-[11px] font-semibold tracking-[0.04em] text-[#E11D48]/85">
+                        #{notice.badge.toLowerCase().replace(/\s+/g, '')}
                       </span>
-                      <span>POSTED BY: Deepak Kalal</span>
-                    </div>
+                    )}
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
         </div>
-      </div>
+      </main>
 
-      <Footer />
+      <div className="hidden md:block">
+        <Footer />
+      </div>
     </div>
   );
 }

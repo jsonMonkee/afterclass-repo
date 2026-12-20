@@ -32,7 +32,7 @@ export default function EventDetailPage() {
     <div className="bg-[#E11D48] min-h-screen text-[#000000] flex flex-col font-sans select-none selection:bg-[#FFFDF5] selection:text-[#E11D48]">
       
       {/* Red Top Bar with Back Button */}
-      <section className="arc-grain-red text-white pt-6 pb-14 px-6 sm:px-12 relative">
+      <section className="arc-grain-red text-white pt-3 sm:pt-6 pb-8 sm:pb-14 px-5 sm:px-12 relative">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <button 
             onClick={() => router.back()}

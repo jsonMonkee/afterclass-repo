@@ -29,7 +29,7 @@ export default function OpportunitiesPage() {
     <div className="bg-[#E11D48] min-h-screen text-[#000000] flex flex-col font-sans select-none selection:bg-[#FFFDF5] selection:text-[#E11D48]">
       
       {/* 1. HERO SECTION */}
-      <section className="arc-grain-red text-white pb-16 relative overflow-hidden">
+      <section className="arc-grain-red text-white pb-9 sm:pb-16 relative overflow-hidden">
         {/* Blended Opportunities Hero Background Image */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <img
@@ -40,17 +40,17 @@ export default function OpportunitiesPage() {
           <div className="absolute inset-0 bg-gradient-to-b from-[#E11D48] via-[#E11D48]/40 to-[#E11D48]/80" />
         </div>
 
-        <div className="relative z-10 max-w-4xl mx-auto pt-8 pb-12 text-center flex flex-col items-center px-4">
-          <div className="inline-flex items-center gap-2 bg-[#881337] px-4 py-1.5 rounded-full font-arc-mono text-xs uppercase tracking-wider text-[#FFFDF5] mb-4 border border-white/15">
-            <Briefcase size={13} />
-            <span>CAREER & AUDITIONS</span>
+        <div className="relative z-10 max-w-4xl mx-auto pt-4 sm:pt-8 pb-5 sm:pb-12 text-center flex flex-col items-center px-4">
+          <div className="inline-flex items-center gap-1.5 bg-[#881337] px-3 py-1 sm:px-4 sm:py-1.5 rounded-full font-sans text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#FFFDF5] mb-2.5 sm:mb-4 border border-white/15">
+            <Briefcase size={12} />
+            <span>CAREER &amp; AUDITIONS</span>
           </div>
 
-          <h1 className="font-arc-display text-white text-4xl sm:text-6xl md:text-[68px] leading-[1.08] max-w-3xl mb-6">
+          <h1 className="font-arc-display text-white text-2xl sm:text-6xl md:text-[68px] leading-[1.08] max-w-3xl mb-2.5 sm:mb-6">
             “Make your market on demand skills off campus with us.”
           </h1>
 
-          <p className="text-white/90 text-base sm:text-lg max-w-xl mx-auto font-normal leading-relaxed">
+          <p className="text-white/90 text-[12.5px] sm:text-lg max-w-xl mx-auto font-normal leading-snug sm:leading-relaxed">
             Real hackathons, curated off-campus gigs, aur direct opportunities jo actually kaam aati hain. No corporate fluff.
           </p>
         </div>
@@ -59,11 +59,11 @@ export default function OpportunitiesPage() {
       </section>
 
       {/* 2. MAIN OPPORTUNITIES LIST (SHOWING COMING SOON TEXT ON WHITE/CREAM PART) */}
-      <div className="bg-[#FFFDF5] flex-1 py-24 px-6 sm:px-12 flex items-center justify-center">
+      <div className="bg-[#FFFDF5] flex-1 py-24 pb-28 md:pb-24 px-6 sm:px-12 flex items-center justify-center">
         <div className="max-w-2xl mx-auto text-center py-12 px-8 bg-white rounded-3xl border-[3px] border-[#000000] shadow-[8px_8px_0px_0px_#000000]">
           
           <div className="inline-block bg-[#FEF08A] border-2 border-[#000000] px-4 py-1.5 rounded-xl font-arc-mono text-xs font-black uppercase tracking-wider text-[#000000] mb-6 shadow-[2px_2px_0px_0px_#000000]">
-            ⚡ CAREER & AUDITIONS CALLOUTS
+            ⚡ CAREER &amp; AUDITIONS CALLOUTS
           </div>
 
           <h2 className="font-bungee text-4xl sm:text-6xl text-[#E11D48] tracking-wider uppercase mb-6 leading-none">
@@ -71,7 +71,7 @@ export default function OpportunitiesPage() {
           </h2>
 
           <p className="font-arc-display font-extrabold text-lg sm:text-xl text-[#000000] mb-4">
-            Amity Placement Cell ki cheezein sirf limited logon ke liye hoti hain, sabke liye nahi — jaise wo advertise karte hain.<br className="hidden sm:block" />
+            Amity Placement Cell ki cheezein sirf limited logon ke liye hoti hain, sabke liye nahi 👀 jaise wo advertise karte hain.<br className="hidden sm:block" />
             Your bhaiyas are here to curate the real hackathons and open opportunities for everyone.
           </p>
 
@@ -92,7 +92,9 @@ export default function OpportunitiesPage() {
         </div>
       </div>
 
-      <Footer />
+      <div className="hidden md:block">
+        <Footer />
+      </div>
     </div>
   );
 }

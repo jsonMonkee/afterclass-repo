@@ -7,18 +7,18 @@ export default function Footer() {
   return (
     <div className="relative w-full overflow-hidden select-none">
       {/* 2. Main Footer Body: Solid Electric Red Canvas */}
-      <footer className="arc-grain-red text-white pt-16 sm:pt-28 pb-20 sm:pb-24 px-6 sm:px-16 lg:px-24 relative">
-        <div className="max-w-[88rem] mx-auto flex flex-col md:flex-row items-start md:items-end justify-between gap-12 sm:gap-16 lg:gap-24">
+      <footer className="arc-grain-red text-white pt-10 sm:pt-28 pb-28 sm:pb-24 px-6 sm:px-16 lg:px-24 relative">
+        <div className="max-w-[88rem] mx-auto flex flex-col md:flex-row items-start md:items-end justify-between gap-7 sm:gap-16 lg:gap-24">
           
           {/* Left Navigation Matrix: PRODUCT, RESOURCES, FOLLOW */}
-          <div className="flex flex-wrap sm:flex-nowrap items-start gap-10 sm:gap-20 lg:gap-28 w-full md:w-auto justify-between sm:justify-start">
+          <div className="flex flex-wrap sm:flex-nowrap items-start gap-6 sm:gap-20 lg:gap-28 w-full md:w-auto justify-between sm:justify-start">
             
             {/* Column 1: COMMUNITY */}
             <div>
-              <h4 className="font-arc-mono text-xs sm:text-[13px] font-black text-white uppercase tracking-[0.22em] mb-6">
+              <h4 className="font-arc-mono text-xs sm:text-[13px] font-black text-white uppercase tracking-[0.22em] mb-3 sm:mb-6">
                 COMMUNITY
               </h4>
-              <ul className="space-y-3.5 font-sans text-sm sm:text-[15.5px] text-white/90 font-semibold">
+              <ul className="space-y-2 sm:space-y-3.5 font-sans text-sm sm:text-[15.5px] text-white/90 font-semibold">
                 <li>
                   <Link href="/" className="hover:text-white hover:underline underline-offset-4 transition-colors">
                     Events
@@ -44,10 +44,10 @@ export default function Footer() {
 
             {/* Column 2: RESOURCES */}
             <div>
-              <h4 className="font-arc-mono text-xs sm:text-[13px] font-black text-white uppercase tracking-[0.22em] mb-6">
+              <h4 className="font-arc-mono text-xs sm:text-[13px] font-black text-white uppercase tracking-[0.22em] mb-3 sm:mb-6">
                 RESOURCES
               </h4>
-              <ul className="space-y-3.5 font-sans text-sm sm:text-[15.5px] text-white/90 font-semibold">
+              <ul className="space-y-2 sm:space-y-3.5 font-sans text-sm sm:text-[15.5px] text-white/90 font-semibold">
                 <li>
                   <Link href="/clubs" className="hover:text-white hover:underline underline-offset-4 transition-colors">
                     Blog
@@ -68,7 +68,7 @@ export default function Footer() {
 
             {/* Column 3: FOLLOW */}
             <div>
-              <h4 className="font-arc-mono text-xs sm:text-[13px] font-black text-white uppercase tracking-[0.22em] mb-6">
+              <h4 className="font-arc-mono text-xs sm:text-[13px] font-black text-white uppercase tracking-[0.22em] mb-3 sm:mb-6">
                 FOLLOW
               </h4>
               <div className="flex items-center gap-6 text-white pt-1">
@@ -118,9 +118,9 @@ export default function Footer() {
           </div>
 
           {/* Right Brand Section (orbit style bold lowercase typography + MADE WITH CARE) */}
-          <div className="flex flex-col items-start md:items-end w-full md:w-auto pt-6 md:pt-0">
-            <Link href="/" className="group mb-1.5 block">
-              <span className="font-arc-display text-6xl sm:text-7xl lg:text-[96px] text-white font-extrabold tracking-tight hover:opacity-95 transition-opacity leading-none">
+          <div className="flex flex-col items-start md:items-end w-full md:w-auto pt-2 md:pt-0">
+            <Link href="/" className="group mb-1 sm:mb-1.5 block">
+              <span className="font-arc-display text-5xl sm:text-7xl lg:text-[96px] text-white font-extrabold tracking-tight hover:opacity-95 transition-opacity leading-none">
                 afterclass
               </span>
             </Link>
@@ -129,7 +129,7 @@ export default function Footer() {
               href="https://wyrcan.io" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="font-arc-mono text-sm sm:text-base font-bold text-white/90 hover:text-white transition-colors mb-4 tracking-wider flex items-center gap-1.5"
+              className="font-arc-mono text-sm sm:text-base font-bold text-white/90 hover:text-white transition-colors mb-2.5 sm:mb-4 tracking-wider flex items-center gap-1.5"
             >
               <span>by wyrcan.io</span>
               <span className="text-xs opacity-75">↗</span>

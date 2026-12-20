@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
   Coins, 
@@ -9,27 +9,53 @@ import {
   TrendingUp,
   Store,
   Layers,
-  PlusCircle
+  PlusCircle,
+  ArrowDown
 } from 'lucide-react';
-import { studentBusinesses } from '../../data/amityData';
+import { studentBusinesses as fallbackBusinesses } from '../../data/amityData';
+import { afterclassApi } from '../../lib/api';
 import Footer from '../../components/Footer';
 import DhandaCard from '../../components/DhandaCard';
 
 export default function DhandaPage() {
+  const [businessesList, setBusinessesList] = useState(fallbackBusinesses);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const categories = [
-    'All', 
-    'Software & Design', 
-    'Food & Bakery', 
-    'Photography & Film', 
-    'Fashion & Merch', 
-    'EdTech & Tutoring',
-    'Beverages & Wellness'
-  ];
+  useEffect(() => {
+    let active = true;
+    afterclassApi.getDhandaListings()
+      .then((res) => {
+        if (!active || !res?.data?.length) return;
+        const mapped = res.data.map((item) => {
+          const fallbackMatch = fallbackBusinesses.find((f) => f.id === item.id);
+          return {
+            id: item.id,
+            name: item.title || item.name || fallbackMatch?.name || 'Campus Venture',
+            founder: item.sellerName || item.seller_name || fallbackMatch?.founder || 'Amity Student',
+            businessType: fallbackMatch?.businessType || item.priceUnit || 'Student Venture',
+            category: item.category || fallbackMatch?.category || 'Student Business',
+            badge: item.badge || fallbackMatch?.badge || 'VERIFIED',
+            icon: fallbackMatch?.icon || '💼',
+            tagline: item.description || fallbackMatch?.tagline || '',
+            description: item.description || fallbackMatch?.tagline || '',
+            priceRange: fallbackMatch?.priceRange || (item.price ? `₹${item.price}` : 'Contact'),
+            instagram: fallbackMatch?.instagram || '',
+            phone: item.contactNumber || item.contact_number || fallbackMatch?.phone || '',
+            image: item.imageUrl || item.image_url || fallbackMatch?.image || '',
+            logo: fallbackMatch?.logo || item.imageUrl || item.image_url || '',
+            verified: Boolean(item.verifiedStudent ?? item.verified_student ?? true),
+          };
+        });
+        setBusinessesList(mapped);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
-  const filteredBusinesses = studentBusinesses.filter(biz => {
+  const categories = ['All', ...Array.from(new Set(businessesList.map(b => b.category).filter(Boolean)))];
+
+  const filteredBusinesses = businessesList.filter(biz => {
     const matchesCat = selectedCategory === 'All' || biz.category.toLowerCase().includes(selectedCategory.toLowerCase());
     const matchesQuery = !searchQuery || 
                          biz.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -42,7 +68,7 @@ export default function DhandaPage() {
     <div className="bg-[#E11D48] min-h-screen text-[#000000] flex flex-col font-sans select-none selection:bg-[#FFFDF5] selection:text-[#E11D48]">
       
       {/* 1. HERO SECTION */}
-      <section className="arc-grain-red text-white pb-16 relative overflow-hidden">
+      <section className="arc-grain-red text-white pb-9 sm:pb-16 relative overflow-hidden">
         {/* Blended Dhanda Hero Background Image */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <img
@@ -53,40 +79,43 @@ export default function DhandaPage() {
           <div className="absolute inset-0 bg-gradient-to-b from-[#E11D48] via-[#E11D48]/65 to-[#E11D48]/90" />
         </div>
 
-        <div className="relative z-10 max-w-4xl mx-auto pt-8 pb-12 text-center flex flex-col items-center px-4">
+        <div className="relative z-10 max-w-4xl mx-auto pt-4 sm:pt-8 pb-5 sm:pb-12 text-center flex flex-col items-center px-4">
           
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 bg-[#881337] px-4 py-1.5 rounded-full font-arc-mono text-xs uppercase tracking-wider text-[#FFFDF5] mb-4 border border-white/15">
-            <Coins size={14} className="text-[#FEF08A]" />
-            <span>CAMPUS VENTURES & FREELANCERS</span>
+          <div className="inline-flex items-center gap-1.5 bg-[#881337] px-3 py-1 sm:px-4 sm:py-1.5 rounded-full font-sans text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#FFFDF5] mb-2.5 sm:mb-4 border border-white/15">
+            <Coins size={12} className="text-[#FEF08A]" />
+            <span>CAMPUS VENTURES &amp; FREELANCERS</span>
           </div>
 
           {/* Headline */}
-          <h1 className="font-arc-display text-white text-3xl sm:text-5xl md:text-[62px] leading-[1.08] max-w-4xl mb-6 font-black">
+          <h1 className="font-arc-display text-white text-2xl sm:text-5xl md:text-[62px] leading-[1.08] max-w-4xl mb-2.5 sm:mb-6 font-black">
             “Student-Powered Businesses and Startups”
           </h1>
 
           {/* Subline */}
-          <p className="text-white/95 text-base sm:text-lg max-w-2xl mx-auto font-normal leading-relaxed mb-8">
-            This community is for the people who want to showcase their businesses or promote their work and it's absolutely free for a limited period of time.
+          <p className="text-white/95 text-[12.5px] sm:text-lg max-w-2xl mx-auto font-normal leading-snug sm:leading-relaxed mb-4 sm:mb-8">
+            This community is for the people who want to showcase their businesses or promote their work and it&apos;s absolutely free for a limited period of time.
           </p>
 
-          {/* Action CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-3.5">
+          {/* Action CTAs (Side by Side on Mobile & Desktop) */}
+          <div className="flex flex-nowrap items-center justify-center gap-2.5 sm:gap-4 w-full max-w-sm sm:max-w-none">
             <Link
               href="/profile"
-              className="bg-white text-[#881337] hover:bg-[#FFFDF5] text-xs font-arc-mono font-bold uppercase tracking-wider px-6 py-3.5 rounded-full shadow-lg transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+              className="group flex-1 sm:flex-initial justify-center whitespace-nowrap bg-gradient-to-r from-[#FDE047] to-[#FACC15] hover:from-[#FEF08A] hover:to-[#FDE047] text-[#4C0519] text-[11px] sm:text-xs font-arc-display font-black uppercase tracking-wide px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-2xl border-2 border-[#4C0519] shadow-[3px_3px_0px_#4C0519] -rotate-1 hover:rotate-0 hover:translate-x-[1.5px] hover:translate-y-[1.5px] hover:shadow-[1.5px_1.5px_0px_#4C0519] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none transition-all flex items-center gap-1.5"
             >
-              <PlusCircle size={15} />
-              <span>List Your Dhanda (Free)</span>
+              <span className="text-sm leading-none group-hover:scale-125 transition-transform">🚀</span>
+              <span>List Dhanda</span>
+              <span className="bg-[#E11D48] text-white text-[8.5px] font-black px-1.5 py-0.5 rounded-md leading-none">
+                FREE
+              </span>
             </Link>
 
             <a
               href="#ventures"
-              className="bg-[#881337] text-white hover:bg-[#881337]/90 text-xs font-arc-mono font-bold uppercase tracking-wider px-6 py-3.5 rounded-full border border-white/20 shadow-sm transition-all hover:scale-105 active:scale-95 flex items-center gap-2"
+              className="group flex-1 sm:flex-initial justify-center whitespace-nowrap bg-transparent hover:bg-white/10 text-white text-[11px] sm:text-xs font-arc-display font-black uppercase tracking-wide px-3.5 sm:px-6 py-2.5 sm:py-3 rounded-2xl border-2 border-white rotate-1 hover:rotate-0 transition-all flex items-center gap-1.5"
             >
+              <span className="text-sm leading-none group-hover:scale-125 transition-transform">👀</span>
               <span>Explore Ventures</span>
-              <span>↓</span>
             </a>
           </div>
 
@@ -96,28 +125,55 @@ export default function DhandaPage() {
       </section>
 
       {/* 2. MAIN DIRECTORY OF STUDENT VENTURES ON WARM CREAM */}
-      <div id="ventures" className="bg-[#FFFDF5] flex-1 py-16 px-6 sm:px-12">
+      <div id="ventures" className="bg-[#FFFDF5] flex-1 py-10 sm:py-16 pb-28 md:pb-16 px-4 sm:px-12">
         <div className="max-w-7xl mx-auto">
           
           {/* Section Header & Filter Pills */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 mb-12 border-b border-black/10">
-            <div>
-              <span className="font-arc-mono text-xs font-bold text-[#E11D48] uppercase tracking-wider block mb-2 flex items-center gap-1.5">
-                <Store size={14} />
-                <span>VERIFIED STUDENT FOUNDERS · 2026</span>
-              </span>
-              <h2 className="font-arc-display text-3xl sm:text-4xl text-[#000000] font-black tracking-tight">
-                Active campus ventures.
-              </h2>
+          <div className="flex flex-col items-center text-center md:flex-row md:items-end md:text-left justify-between gap-4 sm:gap-6 pb-5 sm:pb-6 mb-7 sm:mb-10 border-b border-dashed border-[#881337]/20">
+            {/* Clean Single-Line Handwriting Title */}
+            <div className="relative inline-flex flex-col items-center md:items-start shrink-0">
+              <div className="relative inline-flex items-start">
+                {/* Soft yellow brush stroke behind the baseline */}
+                <span
+                  aria-hidden="true"
+                  className="absolute -inset-x-1.5 bottom-1 h-3.5 sm:h-4 bg-[#FEF08A] -rotate-1 rounded-sm pointer-events-none"
+                />
+                <h2 className="relative z-10 font-handwriting text-5xl sm:text-[54px] text-[#881337] font-bold leading-none tracking-tight whitespace-nowrap">
+                  Dhanda Ghat
+                </h2>
+                <svg
+                  aria-hidden="true"
+                  className="relative z-10 w-4 h-4 text-[#E11D48] -mt-1 -ml-0.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <path d="M12 2l2.1 7.4L21.5 12l-7.4 2.6L12 22l-2.1-7.4L2.5 12l7.4-2.6L12 2z" />
+                </svg>
+              </div>
+
+              {/* Tight hand-drawn wavy underline */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 220 12"
+                fill="none"
+                className="w-full h-2.5 mt-0.5 text-[#E11D48]"
+              >
+                <path
+                  d="M2 7 C 32 2, 62 11, 96 5 C 130 1, 162 10, 194 4 C 206 2, 214 5, 218 4"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                />
+              </svg>
             </div>
 
-            {/* Category Filter Pills */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Single-Row Scrollable Category Filter Pills */}
+            <div className="w-full md:w-auto flex flex-nowrap items-center md:justify-end gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 pb-1 md:pb-0">
               {categories.map(cat => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-full font-arc-mono text-xs font-bold transition-all cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full font-sans text-xs font-bold transition-all cursor-pointer ${
                     selectedCategory === cat
                       ? 'bg-[#E11D48] text-white shadow-sm'
                       : 'bg-white border border-black/10 text-[#71717A] hover:border-[#E11D48] hover:text-[#E11D48]'
@@ -129,8 +185,8 @@ export default function DhandaPage() {
             </div>
           </div>
 
-          {/* Dhanda Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {/* Dhanda Cards Grid (4 per row on desktop) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {filteredBusinesses.map(biz => (
               <DhandaCard 
                 key={biz.id}
@@ -161,7 +217,7 @@ export default function DhandaPage() {
             </h3>
 
             <p className="relative z-10 font-sans text-sm sm:text-base text-white/90 leading-relaxed font-medium max-w-xl">
-              Graphic design, homemade cakes, fashion thrifting, coding projects ya campus photography — register your venture today for free before promotion slots fill up.
+              Graphic design, homemade cakes, fashion thrifting, coding projects ya campus photography 🚀 register your venture today for free before promotion slots fill up.
             </p>
 
             <Link
@@ -176,7 +232,9 @@ export default function DhandaPage() {
         </div>
       </div>
 
-      <Footer />
+      <div className="hidden md:block">
+        <Footer />
+      </div>
     </div>
   );
 }

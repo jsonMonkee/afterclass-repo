@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Flame } from 'lucide-react';
-import { campusEvents } from '../data/amityData';
+import { Flame, Plus } from 'lucide-react';
+import { campusEvents as fallbackEvents } from '../data/amityData';
+import { afterclassApi } from '../lib/api';
 import { useApp } from '../context/AppContext';
 import Footer from '../components/Footer';
 import BounceCards from '../components/BounceCards';
@@ -11,11 +12,39 @@ import SocialEventCard from '../components/SocialEventCard';
 
 export default function HomePage() {
   const { savedItems, toggleSave, searchQuery } = useApp();
+  const [eventsList, setEventsList] = useState(fallbackEvents);
   const [selectedCategory, setSelectedCategory] = useState('All');
 
-  const categories = ['All', 'Cultural & Music', 'Coding & Tech', 'Music', 'Entrepreneurship'];
+  useEffect(() => {
+    let active = true;
+    afterclassApi.getEvents()
+      .then((res) => {
+        if (!active || !res?.data?.length) return;
+        const mapped = res.data.map((ev) => ({
+          id: ev.id,
+          title: ev.title,
+          category: ev.badge || 'Cultural & Music',
+          club: ev.organizer || 'Afterclass',
+          clubId: ev.clubId || '',
+          date: ev.date,
+          time: ev.time,
+          venue: ev.location,
+          status: 'Registration open',
+          badge: ev.badge || 'CAMPUS EVENT',
+          description: ev.description || '',
+          image: ev.image || '',
+          organizer: ev.organizer || '',
+          verified: true,
+        }));
+        setEventsList(mapped);
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
-  const filteredEvents = campusEvents.filter(ev => {
+  const categories = ['All', ...Array.from(new Set(eventsList.map(ev => ev.category).filter(Boolean)))];
+
+  const filteredEvents = eventsList.filter(ev => {
     const matchesCat = selectedCategory === 'All' || ev.category.toLowerCase().includes(selectedCategory.toLowerCase());
     const matchesQuery = !searchQuery || 
                          ev.title.toLowerCase().includes(searchQuery.toLowerCase()) || 
@@ -25,29 +54,29 @@ export default function HomePage() {
   });
 
   const eventPhotos = [
-    'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=600&h=600&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&h=600&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&h=600&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=600&h=600&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&h=600&fit=crop&q=80'
+    'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=600&h=600&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&h=600&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=600&h=600&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=600&fit=crop&q=80',
+    'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=600&h=600&fit=crop&q=80'
   ];
 
   const testimonialsList = [
     {
-      quote: "Bhai official portal se 100x better hai. Campus clubs manage karne ke liye this is insane.",
-      handle: "@BEEBOMCO"
+      quote: "Afterclass clubs aur events ke liye hai jo campus mein aur bahar students organize kar rahe hain.",
+      handle: "@narendramodi"
     },
     {
-      quote: "WhatsApp groups ka saara chaos khatam ho gaya. Amity life me there's no going back.",
-      handle: "@KATELAURIELEE"
+      quote: "Ab se koi bhi event miss out nahi hoga 🎉 Ek hi jagah pe har cheez milegi jo humare college mein ho rahi hai.",
+      handle: "@rahulgandhi"
     },
     {
-      quote: "Afterclass completely changes the campus vibe. Super intuitive, playful aur ekdum fresh experience.",
-      handle: "@FIVEBOIII"
+      quote: "College ke startups ho ya business 🚀 Tum sabko grow karne ki ek jagah milega, aur ek dusre ko support karne ka mauka bhi!",
+      handle: "@mamtabanerjee"
     },
     {
-      quote: "Bina Afterclass ke campus fests aur auditions track karna sach me miserable tha yaar.",
-      handle: "@MARKFISHMAN_XYZ"
+      quote: "Ab se jobs ho ya internships ya referrals 💼 Hum log help karenge best walon ko sort out karne mein!",
+      handle: "@donaldtrump"
     }
   ];
 
@@ -55,18 +84,18 @@ export default function HomePage() {
     <div className="bg-[#E11D48] min-h-screen text-[#000000] flex flex-col font-sans select-none selection:bg-[#FFFDF5] selection:text-[#E11D48]">
       
       {/* 1. HERO SECTION */}
-      <section className="arc-grain-red text-white pb-16 relative overflow-hidden">
-        <div className="max-w-4xl mx-auto pt-8 pb-12 text-center flex flex-col items-center">
-          <div className="inline-flex items-center gap-2 bg-[#881337] px-3.5 py-1 rounded-full font-arc-mono text-xs uppercase tracking-wider text-[#FFFDF5] mb-4 border border-white/15">
-            <Flame size={13} />
-            <span>CAMPUS FESTS & SESSIONS</span>
+      <section className="arc-grain-red text-white pb-9 sm:pb-16 relative overflow-hidden">
+        <div className="max-w-4xl mx-auto pt-4 sm:pt-8 pb-4 sm:pb-12 px-4 sm:px-6 text-center flex flex-col items-center">
+          <div className="inline-flex items-center gap-1.5 bg-[#881337] px-3 py-1 sm:px-3.5 sm:py-1 rounded-full font-sans text-[10px] sm:text-xs font-bold uppercase tracking-wider text-[#FFFDF5] mb-2.5 sm:mb-4 border border-white/15">
+            <Flame size={12} />
+            <span>CAMPUS FESTS &amp; SESSIONS</span>
           </div>
 
-          <h1 className="font-arc-display text-white text-3xl sm:text-5xl md:text-[62px] leading-[1.08] max-w-4xl mb-6">
-            "No more missed fests <span className="whitespace-nowrap">or 100 group notifications."</span>
+          <h1 className="font-arc-display text-white text-2xl sm:text-5xl md:text-[62px] leading-[1.08] max-w-4xl mb-2.5 sm:mb-6">
+            &ldquo;No more missed fests <span className="whitespace-nowrap">or 100 group notifications.&rdquo;</span>
           </h1>
 
-          <p className="text-white/90 text-base sm:text-lg max-w-xl mx-auto font-normal leading-relaxed mb-8">
+          <p className="text-white/90 text-[12.5px] sm:text-lg max-w-xl mx-auto font-normal leading-snug sm:leading-relaxed mb-4 sm:mb-8">
             Every competition, concert, tech sprint, aur open mic across Amity University Kolkata. RSVP passes directly through your student profile.
           </p>
 
@@ -139,7 +168,7 @@ export default function HomePage() {
         <div className="max-w-6xl mx-auto">
           
           {/* Section Header & Filter Pills */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 mb-12 border-b border-black/10">
+          <div className="flex flex-col items-center text-center md:flex-row md:items-end md:text-left justify-between gap-6 pb-8 mb-12 border-b border-black/10">
             <div>
               <span className="font-arc-mono text-xs font-bold text-[#E11D48] uppercase tracking-wider block mb-2">
                 CAMPUS ARCHIVE · 2026
@@ -149,7 +178,7 @@ export default function HomePage() {
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
               {categories.map(cat => (
                 <button
                   key={cat}
@@ -168,7 +197,7 @@ export default function HomePage() {
 
           {/* Events Grid: Social Cards matching reference */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredEvents.map(event => (
+            {filteredEvents.slice(0, 1).map(event => (
               <SocialEventCard 
                 key={event.id}
                 event={event}
@@ -176,6 +205,22 @@ export default function HomePage() {
                 onToggleSave={toggleSave}
               />
             ))}
+
+            {/* List Your Own Event Card */}
+            <Link
+              href="/profile"
+              className="group min-h-[340px] rounded-[28px] border-2 border-dashed border-[#881337]/40 hover:border-[#E11D48] bg-white/70 hover:bg-[#FFF1F2]/60 flex flex-col items-center justify-center p-8 text-center transition-all duration-200 hover:shadow-[6px_6px_0px_#881337] hover:-translate-y-1 cursor-pointer"
+            >
+              <div className="w-16 h-16 rounded-full bg-[#FEF08A] border-2 border-[#881337] shadow-[3px_3px_0px_#881337] flex items-center justify-center text-[#881337] group-hover:scale-110 transition-transform mb-4">
+                <Plus size={28} className="stroke-[2.5]" />
+              </div>
+              <h3 className="font-arc-display text-xl font-black text-[#881337] mb-1.5">
+                List your own event
+              </h3>
+              <p className="font-sans text-xs font-medium text-[#475569] max-w-[220px]">
+                Organizing something on or off campus? Add it from your profile.
+              </p>
+            </Link>
           </div>
 
         </div>
