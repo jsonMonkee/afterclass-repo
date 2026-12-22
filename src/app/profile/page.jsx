@@ -59,6 +59,7 @@ export default function ProfilePage() {
     role: '',
     organization: '',
     whatsapp: '',
+    email: '',
     instagram: '',
     category: 'Tech & Software',
     customCategory: '',
@@ -73,6 +74,7 @@ export default function ProfilePage() {
     eventVenue: '',
     eventBadge: '',
     priceRange: '',
+    websiteUrl: '',
   });
   const [coverFile, setCoverFile] = useState(null);
   const [coverPreview, setCoverPreview] = useState('');
@@ -128,24 +130,24 @@ export default function ProfilePage() {
   };
 
   const uploadSubmissionImage = async (file, folder) => {
-    if (!file || !isSupabaseConfigured || !supabase) return null;
-    try {
-      const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
-      const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await supabase.storage.from('dhanda-media').upload(path, file, {
-        cacheControl: '3600',
-        upsert: false,
-      });
-      if (error) {
-        console.warn('Supabase storage upload skipped:', error.message);
-        return null;
-      }
-      const { data } = supabase.storage.from('dhanda-media').getPublicUrl(path);
-      return data?.publicUrl || null;
-    } catch (err) {
-      console.warn('Storage upload error:', err);
-      return null;
+    if (!file) return null;
+    if (!isSupabaseConfigured || !supabase) {
+      throw new Error('Image storage is not configured.');
     }
+    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    const { error } = await supabase.storage.from('dhanda-media').upload(path, file, {
+      cacheControl: '3600',
+      upsert: false,
+    });
+    if (error) {
+      throw new Error(`Could not upload ${folder.slice(0, -1)} image: ${error.message}`);
+    }
+    const { data } = supabase.storage.from('dhanda-media').getPublicUrl(path);
+    if (!data?.publicUrl) {
+      throw new Error(`Could not get public URL for uploaded ${folder.slice(0, -1)} image.`);
+    }
+    return data.publicUrl;
   };
 
   const handleSubmit = async (e) => {
@@ -159,13 +161,21 @@ export default function ProfilePage() {
     setStatusMsg(null);
 
     if (isSupabaseConfigured && supabase) {
-      const [coverImageUrl, logoUrl] =
-        profileType === 'dhanda'
-          ? await Promise.all([
-              uploadSubmissionImage(coverFile, 'covers'),
-              uploadSubmissionImage(logoFile, 'logos'),
-            ])
-          : [null, null];
+      let coverImageUrl = null;
+      let logoUrl = null;
+      try {
+        [coverImageUrl, logoUrl] = await Promise.all([
+          uploadSubmissionImage(coverFile, 'covers'),
+          uploadSubmissionImage(logoFile, 'logos'),
+        ]);
+      } catch (uploadErr) {
+        setSubmitting(false);
+        setStatusMsg({
+          type: 'error',
+          text: uploadErr.message || 'Image upload failed. Please try again.',
+        });
+        return;
+      }
 
       const { error } = await supabase.from('profile_submissions').insert([
         {
@@ -174,6 +184,7 @@ export default function ProfilePage() {
           role: formData.role.trim(),
           organization: formData.organization.trim(),
           whatsapp: formData.whatsapp.trim() || null,
+          email: formData.email.trim().toLowerCase() || null,
           instagram: formData.instagram.trim() || null,
           category:
             formData.category === 'Other'
@@ -193,6 +204,7 @@ export default function ProfilePage() {
           event_venue: profileType === 'event' ? formData.eventVenue.trim() || null : null,
           event_badge: profileType === 'event' ? formData.eventBadge.trim() || null : null,
           price_range: profileType === 'dhanda' ? formData.priceRange.trim() || null : null,
+          website_url: profileType === 'dhanda' ? formData.websiteUrl.trim() || null : null,
           cover_image_url: coverImageUrl,
           logo_url: logoUrl,
           passcode_used: null,
@@ -232,6 +244,7 @@ export default function ProfilePage() {
       eventVenue: '',
       eventBadge: '',
       priceRange: '',
+    websiteUrl: '',
     });
     setSubmitting(false);
     setStatusMsg({
@@ -603,28 +616,57 @@ export default function ProfilePage() {
                     className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/10 outline-none transition-all"
                   />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
-                <div className="sm:col-span-2">
+                <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Cover Banner (16:9)
+                    Website / Store / Portfolio Link (Optional)
                   </label>
-                  <div className="relative aspect-video w-full rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 overflow-hidden flex items-center justify-center hover:border-[#E11D48]/60 transition-colors">
+                  <input
+                    type="url"
+                    placeholder="https://yourstore.com or linktr.ee/..."
+                    value={formData.websiteUrl}
+                    onChange={(e) => setFormData({ ...formData, websiteUrl: e.target.value })}
+                    className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/10 outline-none transition-all"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Email (Optional)
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="e.g. hello@yourstore.com"
+                    value={formData.email}
+                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#059669] focus:ring-2 focus:ring-[#059669]/10 outline-none transition-all"
+                  />
+                </div>
+              </div>
+            )}
+
+            {/* Shared Media Upload (Synced ratios per type: Event 4:5, Club/Dhanda 16:9 + 1:1 Logo) */}
+            <div className="pt-4 border-t border-slate-100">
+              {profileType === 'event' ? (
+                <div className="max-w-[240px]">
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Event Poster (4:5)
+                  </label>
+                  <div className="relative aspect-[4/5] w-full rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 overflow-hidden flex items-center justify-center hover:border-[#0284C7]/60 transition-colors">
                     {coverPreview ? (
                       <>
-                        <img src={coverPreview} alt="Cover preview" className="w-full h-full object-cover" />
+                        <img src={coverPreview} alt="Event poster preview" className="w-full h-full object-cover" />
                         <button
                           type="button"
                           onClick={() => clearImage('cover')}
-                          aria-label="Remove cover image"
+                          aria-label="Remove event poster"
                           className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/75 hover:bg-[#E11D48] text-white flex items-center justify-center cursor-pointer transition-colors"
                         >
                           <X size={14} />
                         </button>
                       </>
                     ) : (
-                      <label className="w-full h-full flex flex-col items-center justify-center gap-1 cursor-pointer p-3 text-center">
-                        <UploadCloud size={22} className="text-[#E11D48]" />
-                        <span className="text-xs font-semibold text-slate-700">Upload 16:9 cover</span>
+                      <label className="w-full h-full flex flex-col items-center justify-center gap-1 cursor-pointer p-4 text-center">
+                        <UploadCloud size={24} className="text-[#0284C7]" />
+                        <span className="text-xs font-semibold text-slate-700">Upload 4:5 poster</span>
                         <span className="text-[11px] text-slate-400">JPG, PNG or WebP · Max 5 MB</span>
                         <input
                           type="file"
@@ -636,41 +678,75 @@ export default function ProfilePage() {
                     )}
                   </div>
                 </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Cover Banner (16:9)
+                    </label>
+                    <div className="relative aspect-video w-full rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 overflow-hidden flex items-center justify-center hover:border-[#E11D48]/60 transition-colors">
+                      {coverPreview ? (
+                        <>
+                          <img src={coverPreview} alt="Cover preview" className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => clearImage('cover')}
+                            aria-label="Remove cover image"
+                            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/75 hover:bg-[#E11D48] text-white flex items-center justify-center cursor-pointer transition-colors"
+                          >
+                            <X size={14} />
+                          </button>
+                        </>
+                      ) : (
+                        <label className="w-full h-full flex flex-col items-center justify-center gap-1 cursor-pointer p-3 text-center">
+                          <UploadCloud size={22} className="text-[#E11D48]" />
+                          <span className="text-xs font-semibold text-slate-700">Upload 16:9 cover</span>
+                          <span className="text-[11px] text-slate-400">JPG, PNG or WebP · Max 5 MB</span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            onChange={(e) => handleImageSelect(e, 'cover')}
+                            className="sr-only"
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </div>
 
-                <div className="flex flex-col items-center sm:items-start">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Logo (1:1)
-                  </label>
-                  <div className="relative aspect-square w-28 sm:w-full max-w-[128px] rounded-full border-2 border-dashed border-slate-200 bg-slate-50/70 overflow-hidden flex items-center justify-center hover:border-[#E11D48]/60 transition-colors">
-                    {logoPreview ? (
-                      <>
-                        <img src={logoPreview} alt="Logo preview" className="w-full h-full object-cover" />
-                        <button
-                          type="button"
-                          onClick={() => clearImage('logo')}
-                          aria-label="Remove logo"
-                          className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 hover:bg-[#E11D48] text-white flex items-center justify-center cursor-pointer transition-colors"
-                        >
-                          <X size={12} />
-                        </button>
-                      </>
-                    ) : (
-                      <label className="w-full h-full flex flex-col items-center justify-center gap-0.5 cursor-pointer p-2 text-center">
-                        <UploadCloud size={18} className="text-[#E11D48]" />
-                        <span className="text-[11px] font-semibold text-slate-700">1:1 Logo</span>
-                        <input
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp"
-                          onChange={(e) => handleImageSelect(e, 'logo')}
-                          className="sr-only"
-                        />
-                      </label>
-                    )}
+                  <div className="flex flex-col items-center sm:items-start">
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      {profileType === 'club' ? 'Club Logo (1:1)' : 'Logo (1:1)'}
+                    </label>
+                    <div className={`relative aspect-square w-28 sm:w-full max-w-[128px] ${profileType === 'club' ? 'rounded-2xl' : 'rounded-full'} border-2 border-dashed border-slate-200 bg-slate-50/70 overflow-hidden flex items-center justify-center hover:border-[#E11D48]/60 transition-colors`}>
+                      {logoPreview ? (
+                        <>
+                          <img src={logoPreview} alt="Logo preview" className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => clearImage('logo')}
+                            aria-label="Remove logo"
+                            className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/75 hover:bg-[#E11D48] text-white flex items-center justify-center cursor-pointer transition-colors"
+                          >
+                            <X size={12} />
+                          </button>
+                        </>
+                      ) : (
+                        <label className="w-full h-full flex flex-col items-center justify-center gap-0.5 cursor-pointer p-2 text-center">
+                          <UploadCloud size={18} className="text-[#E11D48]" />
+                          <span className="text-[11px] font-semibold text-slate-700">1:1 Logo</span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp"
+                            onChange={(e) => handleImageSelect(e, 'logo')}
+                            className="sr-only"
+                          />
+                        </label>
+                      )}
+                    </div>
                   </div>
                 </div>
-                </div>
-              </div>
-            )}
+              )}
+            </div>
 
             {/* Section 3: Contact */}
             <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">

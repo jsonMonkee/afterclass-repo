@@ -54,11 +54,11 @@ export default function HomePage() {
   });
 
   const eventPhotos = [
-    'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=600&h=600&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=600&h=600&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=600&h=600&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=600&h=600&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=600&h=600&fit=crop&q=80'
+    'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=600&h=600&fit=crop&q=85',
+    'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&h=600&fit=crop&q=85',
+    '/images/beyond-the-clouds.jpg',
+    'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=600&h=600&fit=crop&q=85',
+    'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&h=600&fit=crop&q=85'
   ];
 
   const testimonialsList = [

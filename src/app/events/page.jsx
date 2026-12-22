@@ -9,10 +9,81 @@ import { useApp } from '../../context/AppContext';
 import Footer from '../../components/Footer';
 import SocialEventCard from '../../components/SocialEventCard';
 
+const SPOTLIGHT_MOCK_EVENTS = [
+  {
+    id: 'mock-beyond-clouds',
+    title: 'Beyond The Clouds',
+    badge: 'OPEN AIR ROOFTOP',
+    date: 'SAT · 26 DEC',
+    time: '3:00 PM onwards',
+    venue: 'Glook The Sky Lounge, Kolkata',
+    description: '11 hours of magic above the skyline with Aalika, Aayna, Arcane, Melonfluxx, Nash & more.',
+    image: '/images/beyond-the-clouds.jpg',
+  },
+  {
+    id: 'mock-amiphoria',
+    title: 'Amiphoria Cultural Night',
+    badge: 'FLAGSHIP FEST',
+    date: 'FRI · 20 NOV',
+    time: '5:30 PM',
+    venue: 'Main Amphitheatre, Amity Kolkata',
+    description: 'Dance battles, live bands, and the biggest student crowd of the semester.',
+    image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&h=1200&q=80',
+  },
+  {
+    id: 'mock-unplugged',
+    title: 'Acoustic Unplugged Evening',
+    badge: 'MUSIC NIGHT',
+    date: 'SAT · 28 NOV',
+    time: '6:00 PM',
+    venue: 'Lawn Stage, Block C',
+    description: 'Indie covers, chai stalls, and sunset jams hosted by the campus music society.',
+    image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&h=1200&q=80',
+  },
+  {
+    id: 'mock-hackamity',
+    title: 'HackAmity 24H Sprint',
+    badge: 'HACKATHON',
+    date: 'SUN · 06 DEC',
+    time: '9:00 AM',
+    venue: 'Innovation Lab, Block B',
+    description: 'Build fast with friends, win prizes worth ₹50K, and fuel up on late-night Maggi.',
+    image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&h=1200&q=80',
+  },
+  {
+    id: 'mock-openmic',
+    title: 'Campus Open Mic & Standup',
+    badge: 'COMEDY & POETRY',
+    date: 'FRI · 11 DEC',
+    time: '4:30 PM',
+    venue: 'Auditorium 2, Amity Kolkata',
+    description: 'Bring your funniest 5-minute set, slam poetry, or storytelling to the mic.',
+    image: 'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?auto=format&fit=crop&w=900&h=1200&q=80',
+  },
+];
+
 export default function EventsPage() {
   const { savedItems, toggleSave, searchQuery } = useApp();
   const [eventsList, setEventsList] = useState(fallbackEvents);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [spotlightIndex, setSpotlightIndex] = useState(0);
+
+  const spotlightEvents = [...SPOTLIGHT_MOCK_EVENTS, ...eventsList].slice(0, 5);
+  const activeSpotlight = spotlightEvents[spotlightIndex % Math.max(spotlightEvents.length, 1)] || null;
+  const prevSpotlight = spotlightEvents.length > 1
+    ? spotlightEvents[(spotlightIndex - 1 + spotlightEvents.length) % spotlightEvents.length]
+    : null;
+  const nextSpotlight = spotlightEvents.length > 1
+    ? spotlightEvents[(spotlightIndex + 1) % spotlightEvents.length]
+    : null;
+
+  useEffect(() => {
+    if (spotlightEvents.length <= 1) return;
+    const timer = setInterval(() => {
+      setSpotlightIndex((i) => (i + 1) % spotlightEvents.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [spotlightEvents.length]);
 
   useEffect(() => {
     let active = true;
@@ -41,68 +112,159 @@ export default function EventsPage() {
     return () => { active = false; };
   }, []);
 
-  const categories = ['All', ...Array.from(new Set(eventsList.map(ev => ev.category).filter(Boolean)))];
+  const allEvents = [SPOTLIGHT_MOCK_EVENTS[0], ...eventsList.filter((ev) => ev.id !== 'mock-beyond-clouds')];
+  const categories = ['All', ...Array.from(new Set(allEvents.map(ev => ev.category).filter(Boolean)))];
 
-  const filteredEvents = eventsList.filter(ev => {
-    const matchesCat = selectedCategory === 'All' || ev.category.toLowerCase().includes(selectedCategory.toLowerCase());
+  const filteredEvents = allEvents.filter(ev => {
+    const matchesCat = selectedCategory === 'All' || (ev.category || ev.badge || '').toLowerCase().includes(selectedCategory.toLowerCase());
     const matchesQuery = !searchQuery ||
                          ev.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         ev.club.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         ev.description.toLowerCase().includes(searchQuery.toLowerCase());
+                         (ev.club || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         (ev.description || '').toLowerCase().includes(searchQuery.toLowerCase());
     return matchesCat && matchesQuery;
   });
 
   return (
     <div className="bg-[#FFFDF5] min-h-screen text-[#000000] flex flex-col font-sans select-none selection:bg-[#E11D48] selection:text-[#FFFDF5]">
-      <div className="flex-1 py-6 sm:py-16 px-5 sm:px-12">
-        <div className="max-w-6xl mx-auto">
-
-          {/* Section Header & Filter Pills */}
-          <div className="flex flex-col items-start text-left md:flex-row md:items-end justify-between gap-4 sm:gap-6 pb-5 sm:pb-8 mb-7 sm:mb-12 border-b border-black/10">
-            <div className="max-w-md">
-              <span className="font-sans text-[10.5px] font-bold text-[#E11D48] uppercase tracking-[0.16em] block mb-1">
-                Live &amp; Upcoming ✨
+      {/* IN THE SPOTLIGHT HERO */}
+      {activeSpotlight && (
+        <section className="relative w-full bg-[#E11D48] text-white pt-4 pb-6 sm:pt-6 sm:pb-8 overflow-x-clip">
+          <div className="max-w-5xl mx-auto px-5 sm:px-8">
+            <div className="text-center mb-3 sm:mb-4">
+              <span className="inline-block font-arc-mono text-[10px] font-black uppercase tracking-[0.18em] bg-[#FEF08A] text-[#881337] px-3 py-1 rounded-full border-2 border-[#881337] shadow-[2px_2px_0px_#881337] mb-2">
+                In the spotlight
               </span>
-              <h1 className="font-arc-display text-3xl sm:text-4xl text-[#000000] font-black tracking-tight mb-1.5">
-                Events
-              </h1>
-              <p className="font-sans text-xs sm:text-sm text-[#475569] leading-snug">
-                Student-led fests, gigs &amp; meetups 🎉 on and off campus.
+              <h2
+                style={{ fontFamily: "'Caveat', cursive" }}
+                className="text-4xl sm:text-5xl font-bold tracking-normal text-white leading-none"
+              >
+                Events Around You
+              </h2>
+              <p className="font-sans text-xs sm:text-sm font-medium text-rose-100 mt-1">
+                List your events or PRs.
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-start md:justify-end gap-2 w-full md:w-auto">
-              {categories.map(cat => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-full font-arc-mono text-xs font-bold transition-all cursor-pointer ${
-                    selectedCategory === cat
-                      ? 'bg-[#E11D48] text-white shadow-sm'
-                      : 'bg-white border border-black/10 text-[#71717A] hover:border-[#E11D48] hover:text-[#E11D48]'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+            <div className="relative h-[310px] sm:h-[345px] flex items-center justify-center">
+              {spotlightEvents.map((ev, idx) => {
+                const total = spotlightEvents.length;
+                let offset = idx - (spotlightIndex % total);
+                if (offset > total / 2) offset -= total;
+                if (offset < -total / 2) offset += total;
+
+                const isCenter = offset === 0;
+                const isLeft = offset === -1;
+                const isRight = offset === 1;
+                const isVisible = isCenter || isLeft || isRight;
+
+                let transform = 'translateX(0) scale(0.65)';
+                let opacity = 0;
+                let zIndex = 0;
+                let filter = 'brightness(0.55)';
+
+                if (isCenter) {
+                  transform = 'translateX(0) scale(1) rotate(0deg)';
+                  opacity = 1;
+                  zIndex = 30;
+                  filter = 'brightness(1)';
+                } else if (isLeft) {
+                  transform = 'translateX(-66%) scale(0.78) rotate(-7deg)';
+                  opacity = 0.72;
+                  zIndex = 20;
+                  filter = 'brightness(0.75)';
+                } else if (isRight) {
+                  transform = 'translateX(66%) scale(0.78) rotate(7deg)';
+                  opacity = 0.72;
+                  zIndex = 20;
+                  filter = 'brightness(0.75)';
+                }
+
+                return (
+                  <div
+                    key={ev.id || idx}
+                    onClick={() => !isCenter && setSpotlightIndex(idx)}
+                    style={{
+                      transform,
+                      opacity,
+                      zIndex,
+                      filter,
+                      transition: 'transform 550ms cubic-bezier(0.22, 1, 0.36, 1), opacity 450ms ease, filter 450ms ease',
+                      pointerEvents: isVisible ? 'auto' : 'none',
+                    }}
+                    className={`absolute w-[250px] sm:w-[275px] ${isCenter ? '' : 'cursor-pointer'}`}
+                  >
+                    <SocialEventCard
+                      event={{ ...ev, club: ev.club || ev.badge || 'Afterclass' }}
+                      isSaved={savedItems.has(ev.id)}
+                      onToggleSave={toggleSave}
+                    />
+                  </div>
+                );
+              })}
             </div>
+
+            {/* Pagination Dots */}
+            {spotlightEvents.length > 1 && (
+              <div className="flex items-center justify-center gap-1.5 mt-3">
+                {spotlightEvents.map((ev, idx) => (
+                  <button
+                    key={ev.id || idx}
+                    type="button"
+                    onClick={() => setSpotlightIndex(idx)}
+                    aria-label={`Go to spotlight ${idx + 1}`}
+                    className={`h-2 rounded-full transition-all cursor-pointer border border-[#881337] ${
+                      idx === spotlightIndex % spotlightEvents.length
+                        ? 'w-8 bg-[#FEF08A]'
+                        : 'w-2 bg-white/50 hover:bg-white/80'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </div>
 
-          {/* Events Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredEvents.slice(0, 1).map(event => (
-              <SocialEventCard
-                key={event.id}
-                event={event}
-                isSaved={savedItems.has(event.id)}
-                onToggleSave={toggleSave}
-              />
+          {/* Scalloped Edge Transition */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 -bottom-[13px] h-[14px] pointer-events-none z-30"
+            style={{
+              backgroundImage: 'radial-gradient(circle at 10px 0px, #E11D48 10px, transparent 10.5px)',
+              backgroundSize: '20px 14px',
+              backgroundRepeat: 'repeat-x',
+            }}
+          />
+        </section>
+      )}
+
+      <div className="flex-1 pt-8 pb-28 sm:py-16 px-5 sm:px-12">
+        <div className="max-w-6xl mx-auto">
+
+          {/* Section Header */}
+          <div className="pb-5 sm:pb-8 mb-6 sm:mb-10 border-b border-black/10 pl-1">
+            <h1 className="font-arc-display text-3xl sm:text-4xl text-[#000000] font-black tracking-tight mb-1">
+              Events
+            </h1>
+            <p className="font-sans text-xs sm:text-sm text-[#475569] leading-snug">
+              Student-led fests, gigs &amp; meetups on and off campus.
+            </p>
+          </div>
+
+          {/* Horizontally Slidable Events Row */}
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 pl-1 pr-5 sm:px-0">
+            {filteredEvents.map(event => (
+              <div key={event.id} className="w-[215px] sm:w-[245px] shrink-0 snap-start">
+                <SocialEventCard
+                  event={event}
+                  isSaved={savedItems.has(event.id)}
+                  onToggleSave={toggleSave}
+                />
+              </div>
             ))}
 
             {/* List Your Own Event Card */}
             <Link
               href="/profile?type=event"
-              className="group min-h-[340px] rounded-[28px] border-2 border-dashed border-[#881337]/40 hover:border-[#E11D48] bg-white/70 hover:bg-[#FFF1F2]/60 flex flex-col items-center justify-center p-8 text-center transition-all duration-200 hover:shadow-[6px_6px_0px_#881337] hover:-translate-y-1 cursor-pointer"
+              className="group w-[215px] sm:w-[245px] shrink-0 snap-start aspect-[4/5] rounded-[24px] border-2 border-dashed border-[#881337]/40 hover:border-[#E11D48] bg-white/70 hover:bg-[#FFF1F2]/60 flex flex-col items-center justify-center p-5 text-center transition-all duration-200 hover:shadow-[4px_4px_0px_#881337] hover:-translate-y-1 cursor-pointer"
             >
               <div className="w-16 h-16 rounded-full bg-[#FEF08A] border-2 border-[#881337] shadow-[3px_3px_0px_#881337] flex items-center justify-center text-[#881337] group-hover:scale-110 transition-transform mb-4">
                 <Plus size={28} className="stroke-[2.5]" />

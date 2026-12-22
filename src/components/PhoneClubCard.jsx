@@ -225,6 +225,40 @@ export default function PhoneClubCard({ club, isFollowed, onToggleFollow }) {
               </span>
             </div>
           </div>
+          {/* Direct Instagram & WhatsApp Links */}
+          {(club.instagram || club.whatsappGroup || club.whatsapp) && (
+            <div className="flex flex-wrap gap-2 mb-4" onClick={(e) => e.stopPropagation()}>
+              {club.instagram && (
+                <a
+                  href={club.instagram.startsWith('http') ? club.instagram : `https://instagram.com/${club.instagram.replace('@', '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 min-w-[120px] flex items-center gap-2 bg-white hover:bg-[#FFF1F2] text-[#0F172A] rounded-xl px-2.5 py-2 border-2 shadow-[2px_2px_0px_#881337] transition-all cursor-pointer"
+                  style={{ borderColor: p.dark }}
+                >
+                  <img src="/icons/instagram.png" alt="Instagram" className="w-5 h-5 object-contain shrink-0" />
+                  <span className="font-sans text-[11px] font-extrabold text-[#E11D48] truncate">
+                    {club.instagram.startsWith('http') ? 'Instagram' : club.instagram}
+                  </span>
+                </a>
+              )}
+              {(club.whatsappGroup || club.whatsapp) && (
+                <a
+                  href={
+                    club.whatsappGroup ||
+                    `https://wa.me/${String(club.whatsapp).replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hey! I'd like to join ${club.name} from Afterclass.`)}`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 min-w-[110px] flex items-center justify-center gap-1.5 bg-[#25D366] hover:bg-[#1ebe5d] text-white rounded-xl px-2.5 py-2 border-2 shadow-[2px_2px_0px_#881337] transition-all cursor-pointer"
+                  style={{ borderColor: p.dark }}
+                >
+                  <img src="/icons/whatsapp.png" alt="WhatsApp" className="w-4.5 h-4.5 object-contain shrink-0" />
+                  <span className="font-sans text-[11px] font-extrabold whitespace-nowrap">Join WhatsApp</span>
+                </a>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Bottom Row: Active Members & Explore Club CTA */}
