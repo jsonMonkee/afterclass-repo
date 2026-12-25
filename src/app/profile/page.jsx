@@ -12,21 +12,41 @@ import {
   Calendar,
   Store,
   User,
+  ChevronDown,
+  Check,
 } from 'lucide-react';
 import Footer from '../../components/Footer';
 import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 
+const CREATOR_NICHES = [
+  'Lifestyle',
+  'Fashion & Style',
+  'Beauty & Skincare',
+  'Food & Vlogging',
+  'Comedy & Memes',
+  'Tech & Gadgets',
+  'Photography & Film',
+  'Music & Dance',
+  'Fitness & Sports',
+  'Travel',
+  'Education & Tips',
+  'Gaming',
+  'Art & Design',
+  'Finance & Startups',
+  'Other',
+];
+
 const TYPE_META = {
   club: {
-    label: 'Club',
-    emoji: '👑',
-    orgLabel: 'Club / Society Name *',
-    orgPlaceholder: 'e.g. Tech & Design Club',
-    roleLabel: 'Your Role *',
-    rolePlaceholder: 'e.g. President',
-    descPlaceholder: 'What does your club build, host, or stand for?',
+    label: 'Creator',
+    emoji: '✨',
+    orgLabel: 'Instagram Handle / ID *',
+    orgPlaceholder: 'e.g. @rohan.creates or instagram.com/rohan.creates',
+    roleLabel: 'Followers Count *',
+    rolePlaceholder: 'e.g. 12.5K',
+    descPlaceholder: 'Short creator description / bio — what do you post or create?',
     accent: 'bg-[#E11D48] text-white',
-    submitLabel: 'Submit Club for Review',
+    submitLabel: 'Submit Creator Profile',
   },
   event: {
     label: 'Event',
@@ -80,6 +100,8 @@ export default function ProfilePage() {
   const [coverPreview, setCoverPreview] = useState('');
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState('');
+  const [selectedNiches, setSelectedNiches] = useState([]);
+  const [nicheDropdownOpen, setNicheDropdownOpen] = useState(false);
   const [statusMsg, setStatusMsg] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -305,11 +327,11 @@ export default function ProfilePage() {
       </section>
 
       {/* 2. Clean Centered Landscape Form Page on Warm Cream */}
-      <main id="submit-form" className="bg-[#FFFDF5] flex-1 pt-5 sm:pt-7 pb-28 md:pb-10 px-4 sm:px-8">
+      <main id="submit-form" className="bg-[#FFFDF5] flex-1 pt-4 sm:pt-7 pb-24 md:pb-10 px-3.5 sm:px-8">
         <div className="max-w-xl lg:max-w-5xl mx-auto">
 
           {/* Neo-Brutalist Sticker Tabs */}
-          <div className="max-w-md mx-auto grid grid-cols-3 gap-2 p-1.5 bg-[#FFFDF5] border-2 border-[#881337] rounded-2xl shadow-[4px_4px_0px_#881337] mb-6">
+          <div className="max-w-md mx-auto grid grid-cols-3 gap-1.5 sm:gap-2 p-1 sm:p-1.5 bg-[#FFFDF5] border-2 border-[#881337] rounded-2xl shadow-[3px_3px_0px_#881337] sm:shadow-[4px_4px_0px_#881337] mb-4 sm:mb-6">
             {Object.entries(TYPE_META).map(([key, item]) => {
               const active = profileType === key;
               const TabIcon = key === 'club' ? Crown : key === 'event' ? Calendar : Store;
@@ -363,16 +385,16 @@ export default function ProfilePage() {
             </div>
           )}
 
-          {/* Clean Landscape Form Card (2 columns on desktop, 1 on phone) */}
+          {/* Clean Landscape Form directly on the cream background */}
           <form
             onSubmit={handleSubmit}
-            className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgba(15,23,42,0.04)] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8"
+            className="p-0.5 sm:p-2 grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 lg:gap-10 items-start"
           >
             {/* LEFT COLUMN: Core Details */}
             <div className="space-y-3.5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                     Your Full Name *
                   </label>
                   <input
@@ -381,12 +403,12 @@ export default function ProfilePage() {
                     placeholder="e.g. Jethalal Das"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
+                    className="w-full bg-white border-2 border-black/80 focus:border-[#E11D48] rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-slate-400 shadow-[2px_2px_0px_rgba(0,0,0,0.08)] focus:shadow-[3px_3px_0px_#E11D48] outline-none transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                     {meta.roleLabel}
                   </label>
                   <input
@@ -395,13 +417,13 @@ export default function ProfilePage() {
                     placeholder={meta.rolePlaceholder}
                     value={formData.role}
                     onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                    className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
+                    className="w-full bg-white border-2 border-black/80 focus:border-[#E11D48] rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-slate-400 shadow-[2px_2px_0px_rgba(0,0,0,0.08)] focus:shadow-[3px_3px_0px_#E11D48] outline-none transition-all"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                   {meta.orgLabel}
                 </label>
                 <input
@@ -410,37 +432,138 @@ export default function ProfilePage() {
                   placeholder={meta.orgPlaceholder}
                   value={formData.organization}
                   onChange={(e) => setFormData({ ...formData, organization: e.target.value })}
-                  className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
+                  className="w-full bg-white border-2 border-black/80 focus:border-[#E11D48] rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-slate-400 shadow-[2px_2px_0px_rgba(0,0,0,0.08)] focus:shadow-[3px_3px_0px_#E11D48] outline-none transition-all"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Category
-                </label>
-                <select
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
-                >
-                  <option value="Tech & Software">Tech &amp; Software</option>
-                  <option value="Food & Bakery">Food &amp; Bakery</option>
-                  <option value="Fashion & Merch">Fashion &amp; Merch</option>
-                  <option value="Photography & Film">Photography &amp; Film</option>
-                  <option value="EdTech & Tutoring">EdTech &amp; Tutoring</option>
-                  <option value="Cultural">Cultural</option>
-                  <option value="Music">Music</option>
-                  <option value="Other">Other</option>
-                </select>
-                {formData.category === 'Other' && (
-                  <input
-                    type="text"
-                    required
-                    placeholder="Type your category (e.g. Sports, Gaming, Thrift)"
-                    value={formData.customCategory}
-                    onChange={(e) => setFormData({ ...formData, customCategory: e.target.value })}
-                    className="mt-2.5 w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
-                  />
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A]">
+                    {profileType === 'club' ? 'Creator Niches (Max 3)' : 'Category'}
+                  </label>
+                  {profileType === 'club' && (
+                    <span className="font-arc-mono text-[10px] font-bold text-[#E11D48]">
+                      {selectedNiches.length}/3 selected
+                    </span>
+                  )}
+                </div>
+
+                {profileType === 'club' ? (
+                  <div className="relative space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => setNicheDropdownOpen((prev) => !prev)}
+                      className="w-full bg-white border-2 border-black/80 hover:border-[#E11D48] rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#0F172A] shadow-[2px_2px_0px_#000000] flex items-center justify-between gap-2 transition-all cursor-pointer"
+                    >
+                      <span className={selectedNiches.length === 0 ? 'text-slate-400 font-medium' : 'text-[#0F172A]'}>
+                        {selectedNiches.length >= 3
+                          ? '3/3 niches selected'
+                          : selectedNiches.length > 0
+                            ? `${selectedNiches.length}/3 selected — add more`
+                            : 'Select up to 3 niches...'}
+                      </span>
+                      <ChevronDown
+                        size={17}
+                        className={`text-black shrink-0 transition-transform duration-200 ${nicheDropdownOpen ? 'rotate-180 text-[#E11D48]' : ''}`}
+                      />
+                    </button>
+
+                    {nicheDropdownOpen && (
+                      <div className="absolute z-30 left-0 right-0 mt-1 bg-[#FFFDF5] border-2 border-black rounded-2xl shadow-[5px_5px_0px_#000000] p-2 max-h-60 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        {CREATOR_NICHES.map((niche) => {
+                          const isSelected = selectedNiches.includes(niche);
+                          const isDisabled = !isSelected && selectedNiches.length >= 3;
+                          return (
+                            <button
+                              key={niche}
+                              type="button"
+                              disabled={isDisabled}
+                              onClick={() => {
+                                const next = isSelected
+                                  ? selectedNiches.filter((n) => n !== niche)
+                                  : [...selectedNiches, niche];
+                                setSelectedNiches(next);
+                                setFormData({ ...formData, category: next.join(', ') });
+                                if (next.length >= 3) setNicheDropdownOpen(false);
+                              }}
+                              className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs font-bold border-2 transition-all cursor-pointer text-left ${
+                                isSelected
+                                  ? 'bg-[#FEF08A] text-black border-black shadow-[2px_2px_0px_#000000]'
+                                  : isDisabled
+                                    ? 'bg-slate-100 text-slate-400 border-transparent cursor-not-allowed'
+                                    : 'bg-white text-[#0F172A] border-black/15 hover:border-black hover:bg-[#FFF1F2]'
+                              }`}
+                            >
+                              <span className="truncate">{niche}</span>
+                              {isSelected && <Check size={13} className="stroke-[3] shrink-0 text-[#E11D48]" />}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {selectedNiches.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {selectedNiches.map((niche) => (
+                          <span
+                            key={niche}
+                            className="inline-flex items-center gap-1.5 bg-[#FEF08A] text-[#0F172A] border-2 border-black rounded-full px-3 py-0.5 text-xs font-bold shadow-[2px_2px_0px_#000000]"
+                          >
+                            <span>{niche}</span>
+                            <button
+                              type="button"
+                              aria-label={`Remove ${niche}`}
+                              onClick={() => {
+                                const next = selectedNiches.filter((n) => n !== niche);
+                                setSelectedNiches(next);
+                                setFormData({ ...formData, category: next.join(', ') });
+                              }}
+                              className="hover:text-[#E11D48] cursor-pointer"
+                            >
+                              <X size={12} className="stroke-[3]" />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {selectedNiches.includes('Other') && (
+                      <input
+                        type="text"
+                        placeholder="Specify your custom niche..."
+                        value={formData.customCategory}
+                        onChange={(e) => setFormData({ ...formData, customCategory: e.target.value })}
+                        className="w-full bg-white border-2 border-black/80 focus:border-[#E11D48] rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-slate-400 shadow-[2px_2px_0px_rgba(0,0,0,0.08)] focus:shadow-[3px_3px_0px_#E11D48] outline-none transition-all"
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <select
+                      value={formData.category}
+                      onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                      className="w-full bg-white border-2 border-black/80 focus:border-[#E11D48] rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm font-medium text-[#0F172A] shadow-[2px_2px_0px_rgba(0,0,0,0.08)] focus:shadow-[3px_3px_0px_#E11D48] outline-none transition-all"
+                    >
+                      <option value="Tech & Software">Tech &amp; Software</option>
+                      <option value="Food & Bakery">Food &amp; Bakery</option>
+                      <option value="Fashion & Merch">Fashion &amp; Merch</option>
+                      <option value="Photography & Film">Photography &amp; Film</option>
+                      <option value="EdTech & Tutoring">EdTech &amp; Tutoring</option>
+                      <option value="Cultural">Cultural</option>
+                      <option value="Music">Music</option>
+                      <option value="Other">Other</option>
+                    </select>
+                    {formData.category === 'Other' && (
+                      <input
+                        type="text"
+                        required
+                        placeholder="Type your category (e.g. Sports, Gaming, Thrift)"
+                        value={formData.customCategory}
+                        onChange={(e) => setFormData({ ...formData, customCategory: e.target.value })}
+                        className="mt-2.5 w-full bg-white border-2 border-black/80 focus:border-[#E11D48] rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-slate-400 shadow-[2px_2px_0px_rgba(0,0,0,0.08)] focus:shadow-[3px_3px_0px_#E11D48] outline-none transition-all"
+                      />
+                    )}
+                  </>
                 )}
               </div>
 
@@ -477,7 +600,7 @@ export default function ProfilePage() {
               <div className="space-y-3.5">
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                   <div className="sm:col-span-3">
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                       1-Line Tagline
                     </label>
                     <input
@@ -485,26 +608,13 @@ export default function ProfilePage() {
                       placeholder="e.g. Code, build, ship, repeat."
                       value={formData.tagline}
                       onChange={(e) => setFormData({ ...formData, tagline: e.target.value })}
-                      className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Emoji Icon
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={4}
-                      placeholder="💻"
-                      value={formData.avatar}
-                      onChange={(e) => setFormData({ ...formData, avatar: e.target.value })}
-                      className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-center text-slate-900 placeholder:text-slate-400 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
+                      className="w-full bg-white border-2 border-black/80 focus:border-[#E11D48] rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-slate-400 shadow-[2px_2px_0px_rgba(0,0,0,0.08)] focus:shadow-[3px_3px_0px_#E11D48] outline-none transition-all"
                     />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                       Currently Recruiting Roles
                     </label>
                     <input
@@ -512,25 +622,12 @@ export default function ProfilePage() {
                       placeholder="e.g. Frontend Dev, UI/UX Lead"
                       value={formData.openRoles}
                       onChange={(e) => setFormData({ ...formData, openRoles: e.target.value })}
-                      className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                      Active Members
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      placeholder="e.g. 120"
-                      value={formData.membersCount}
-                      onChange={(e) => setFormData({ ...formData, membersCount: e.target.value })}
-                      className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
+                      className="w-full bg-white border-2 border-black/80 focus:border-[#E11D48] rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-slate-400 shadow-[2px_2px_0px_rgba(0,0,0,0.08)] focus:shadow-[3px_3px_0px_#E11D48] outline-none transition-all"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                     WhatsApp Group Invite Link
                   </label>
                   <input
@@ -538,7 +635,7 @@ export default function ProfilePage() {
                     placeholder="https://chat.whatsapp.com/..."
                     value={formData.whatsappGroup}
                     onChange={(e) => setFormData({ ...formData, whatsappGroup: e.target.value })}
-                    className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
+                    className="w-full bg-white border-2 border-black/80 focus:border-[#E11D48] rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-slate-400 shadow-[2px_2px_0px_rgba(0,0,0,0.08)] focus:shadow-[3px_3px_0px_#E11D48] outline-none transition-all"
                   />
                 </div>
               </div>
@@ -548,7 +645,7 @@ export default function ProfilePage() {
               <div className="pt-4 border-t border-slate-100 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                       Event Date *
                     </label>
                     <input
@@ -561,7 +658,7 @@ export default function ProfilePage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                       Start Time *
                     </label>
                     <input
@@ -575,7 +672,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                     Venue / Location *
                   </label>
                   <input
@@ -588,7 +685,7 @@ export default function ProfilePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                     Badge / Highlight (Optional)
                   </label>
                   <input
@@ -605,7 +702,7 @@ export default function ProfilePage() {
             {profileType === 'dhanda' && (
               <div className="pt-4 border-t border-slate-100 space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                     Price Range
                   </label>
                   <input
@@ -617,7 +714,7 @@ export default function ProfilePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                     Website / Store / Portfolio Link (Optional)
                   </label>
                   <input
@@ -629,7 +726,7 @@ export default function ProfilePage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                     Email (Optional)
                   </label>
                   <input
@@ -643,31 +740,92 @@ export default function ProfilePage() {
               </div>
             )}
 
-            {/* Shared Media Upload (Synced ratios per type: Event 4:5, Club/Dhanda 16:9 + 1:1 Logo) */}
-            <div className="pt-4 border-t border-slate-100">
-              {profileType === 'event' ? (
-                <div className="max-w-[240px]">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    Event Poster (4:5)
+            {/* Shared Media Upload (Synced ratios per type: Creator 1:1 or 4:5, Event 4:5, Dhanda 16:9 + 1:1 Logo) */}
+            <div className="pt-4 border-t border-slate-100 lg:border-t-0 lg:pt-0">
+              {profileType === 'club' ? (
+                <div className="w-full sm:max-w-[240px]">
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
+                    Creator Photo (1:1 or 4:5)
                   </label>
-                  <div className="relative aspect-[4/5] w-full rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 overflow-hidden flex items-center justify-center hover:border-[#0284C7]/60 transition-colors">
-                    {coverPreview ? (
+                  {/* Mobile compact horizontal uploader / Desktop vertical preview */}
+                  <div className="relative w-full sm:aspect-[4/5] rounded-2xl border-2 border-dashed border-black/40 bg-white overflow-hidden flex items-center sm:justify-center hover:border-[#E11D48] transition-colors p-3 sm:p-0 gap-3 sm:gap-0 shadow-[2px_2px_0px_rgba(0,0,0,0.06)]">
+                    {logoPreview ? (
                       <>
-                        <img src={coverPreview} alt="Event poster preview" className="w-full h-full object-cover" />
+                        <img
+                          src={logoPreview}
+                          alt="Creator photo preview"
+                          className="w-16 h-20 sm:w-full sm:h-full rounded-xl sm:rounded-none object-cover object-top shrink-0 border border-black/15 sm:border-0"
+                        />
+                        <div className="flex-1 sm:hidden min-w-0">
+                          <p className="font-arc-display text-xs font-black text-[#0F172A]">Photo added</p>
+                          <p className="text-[11px] text-slate-500">Tap × to change</p>
+                        </div>
                         <button
                           type="button"
-                          onClick={() => clearImage('cover')}
-                          aria-label="Remove event poster"
-                          className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/75 hover:bg-[#E11D48] text-white flex items-center justify-center cursor-pointer transition-colors"
+                          onClick={() => clearImage('logo')}
+                          aria-label="Remove creator photo"
+                          className="sm:absolute sm:top-2 sm:right-2 w-7 h-7 rounded-full bg-black/80 hover:bg-[#E11D48] text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
                         >
                           <X size={14} />
                         </button>
                       </>
                     ) : (
-                      <label className="w-full h-full flex flex-col items-center justify-center gap-1 cursor-pointer p-4 text-center">
-                        <UploadCloud size={24} className="text-[#0284C7]" />
-                        <span className="text-xs font-semibold text-slate-700">Upload 4:5 poster</span>
-                        <span className="text-[11px] text-slate-400">JPG, PNG or WebP · Max 5 MB</span>
+                      <label className="w-full h-full flex flex-row sm:flex-col items-center sm:justify-center gap-3 sm:gap-1 cursor-pointer sm:p-4 text-left sm:text-center">
+                        <span className="w-11 h-11 sm:w-auto sm:h-auto rounded-xl sm:rounded-none bg-[#FFF1F2] sm:bg-transparent flex items-center justify-center shrink-0">
+                          <UploadCloud size={22} className="text-[#E11D48]" />
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block text-xs font-bold text-[#0F172A]">Upload 1:1 or 4:5 photo</span>
+                          <span className="block text-[11px] text-slate-400">JPG, PNG or WebP · Max 5 MB</span>
+                        </div>
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          onChange={(e) => handleImageSelect(e, 'logo')}
+                          className="sr-only"
+                        />
+                      </label>
+                    )}
+                  </div>
+                  <p className="mt-2.5 text-[11px] font-semibold text-[#881337] bg-[#FFF1F2] border border-[#E11D48]/30 rounded-xl px-3 py-2 leading-snug">
+                    Please enter accurate follower counts. Accounts submitting fake or wrong followers will be blacklisted.
+                  </p>
+                </div>
+              ) : profileType === 'event' ? (
+                <div className="w-full sm:max-w-[240px]">
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
+                    Event Poster (4:5)
+                  </label>
+                  <div className="relative w-full sm:aspect-[4/5] rounded-2xl border-2 border-dashed border-black/40 bg-white overflow-hidden flex items-center sm:justify-center hover:border-[#0284C7] transition-colors p-3 sm:p-0 gap-3 sm:gap-0 shadow-[2px_2px_0px_rgba(0,0,0,0.06)]">
+                    {coverPreview ? (
+                      <>
+                        <img
+                          src={coverPreview}
+                          alt="Event poster preview"
+                          className="w-16 h-20 sm:w-full sm:h-full rounded-xl sm:rounded-none object-cover shrink-0 border border-black/15 sm:border-0"
+                        />
+                        <div className="flex-1 sm:hidden min-w-0">
+                          <p className="font-arc-display text-xs font-black text-[#0F172A]">Poster added</p>
+                          <p className="text-[11px] text-slate-500">Tap × to change</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => clearImage('cover')}
+                          aria-label="Remove event poster"
+                          className="sm:absolute sm:top-2 sm:right-2 w-7 h-7 rounded-full bg-black/80 hover:bg-[#E11D48] text-white flex items-center justify-center cursor-pointer transition-colors shrink-0"
+                        >
+                          <X size={14} />
+                        </button>
+                      </>
+                    ) : (
+                      <label className="w-full h-full flex flex-row sm:flex-col items-center sm:justify-center gap-3 sm:gap-1 cursor-pointer sm:p-4 text-left sm:text-center">
+                        <span className="w-11 h-11 sm:w-auto sm:h-auto rounded-xl sm:rounded-none bg-[#E0F2FE] sm:bg-transparent flex items-center justify-center shrink-0">
+                          <UploadCloud size={22} className="text-[#0284C7]" />
+                        </span>
+                        <div className="min-w-0">
+                          <span className="block text-xs font-bold text-[#0F172A]">Upload 4:5 poster</span>
+                          <span className="block text-[11px] text-slate-400">JPG, PNG or WebP · Max 5 MB</span>
+                        </div>
                         <input
                           type="file"
                           accept="image/png,image/jpeg,image/webp"
@@ -681,7 +839,7 @@ export default function ProfilePage() {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                       Cover Banner (16:9)
                     </label>
                     <div className="relative aspect-video w-full rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 overflow-hidden flex items-center justify-center hover:border-[#E11D48]/60 transition-colors">
@@ -714,7 +872,7 @@ export default function ProfilePage() {
                   </div>
 
                   <div className="flex flex-col items-center sm:items-start">
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                       {profileType === 'club' ? 'Club Logo (1:1)' : 'Logo (1:1)'}
                     </label>
                     <div className={`relative aspect-square w-28 sm:w-full max-w-[128px] ${profileType === 'club' ? 'rounded-2xl' : 'rounded-full'} border-2 border-dashed border-slate-200 bg-slate-50/70 overflow-hidden flex items-center justify-center hover:border-[#E11D48]/60 transition-colors`}>
@@ -751,7 +909,7 @@ export default function ProfilePage() {
             {/* Section 3: Contact */}
             <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
                   WhatsApp Number
                 </label>
                 <input
@@ -759,21 +917,23 @@ export default function ProfilePage() {
                   placeholder="+91 98765 43210"
                   value={formData.whatsapp}
                   onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                  className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
+                  className="w-full bg-white border-2 border-black/80 focus:border-[#E11D48] rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-slate-400 shadow-[2px_2px_0px_rgba(0,0,0,0.08)] focus:shadow-[3px_3px_0px_#E11D48] outline-none transition-all"
                 />
               </div>
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Instagram Handle
-                </label>
-                <input
-                  type="text"
-                  placeholder="@your_handle"
-                  value={formData.instagram}
-                  onChange={(e) => setFormData({ ...formData, instagram: e.target.value })}
-                  className="w-full bg-slate-50/70 focus:bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#E11D48] focus:ring-2 focus:ring-[#E11D48]/10 outline-none transition-all"
-                />
-              </div>
+              {profileType !== 'club' && (
+                <div>
+                  <label className="block font-arc-mono text-[11px] font-black uppercase tracking-wider text-[#0F172A] mb-1.5">
+                    Instagram Handle
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="@your_handle"
+                    value={formData.instagram}
+                    onChange={(e) => setFormData({ ...formData, instagram: e.target.value })}
+                    className="w-full bg-white border-2 border-black/80 focus:border-[#E11D48] rounded-xl px-3 py-2 sm:px-3.5 sm:py-2.5 text-sm font-medium text-[#0F172A] placeholder:text-slate-400 shadow-[2px_2px_0px_rgba(0,0,0,0.08)] focus:shadow-[3px_3px_0px_#E11D48] outline-none transition-all"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Submit */}
@@ -781,7 +941,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full py-3.5 px-5 rounded-2xl bg-[#E11D48] hover:bg-[#BE123C] disabled:opacity-60 text-white font-semibold text-sm shadow-sm hover:shadow transition-all cursor-pointer"
+                className="w-full py-3.5 px-5 rounded-2xl bg-[#E11D48] hover:bg-[#BE123C] disabled:opacity-60 text-white font-arc-display font-black uppercase tracking-wide text-sm border-2 border-black shadow-[4px_4px_0px_#000000] hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#000000] active:translate-y-0.5 active:shadow-[2px_2px_0px_#000000] transition-all cursor-pointer"
               >
                 {submitting ? 'Submitting...' : meta.submitLabel}
               </button>

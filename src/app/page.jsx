@@ -163,69 +163,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. EVENTS DIRECTORY ON WARM CREAM */}
-      <div className="bg-[#FFFDF5] flex-1 py-16 px-6 sm:px-12">
-        <div className="max-w-6xl mx-auto">
-          
-          {/* Section Header & Filter Pills */}
-          <div className="flex flex-col items-center text-center md:flex-row md:items-end md:text-left justify-between gap-6 pb-8 mb-12 border-b border-black/10">
-            <div>
-              <span className="font-arc-mono text-xs font-bold text-[#E11D48] uppercase tracking-wider block mb-2">
-                CAMPUS ARCHIVE · 2026
-              </span>
-              <h2 className="font-arc-display text-3xl sm:text-4xl text-[#000000] font-black tracking-tight">
-                Upcoming campus calendar.
-              </h2>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              {categories.map(cat => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-4 py-2 rounded-full font-arc-mono text-xs font-bold transition-all cursor-pointer ${
-                    selectedCategory === cat
-                      ? 'bg-[#E11D48] text-white shadow-sm'
-                      : 'bg-white border border-black/10 text-[#71717A] hover:border-[#E11D48] hover:text-[#E11D48]'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Events Grid: Social Cards matching reference */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredEvents.slice(0, 1).map(event => (
-              <SocialEventCard 
-                key={event.id}
-                event={event}
-                isSaved={savedItems.has(event.id)}
-                onToggleSave={toggleSave}
-              />
-            ))}
-
-            {/* List Your Own Event Card */}
-            <Link
-              href="/profile?type=event"
-              className="group min-h-[340px] rounded-[28px] border-2 border-dashed border-[#881337]/40 hover:border-[#E11D48] bg-white/70 hover:bg-[#FFF1F2]/60 flex flex-col items-center justify-center p-8 text-center transition-all duration-200 hover:shadow-[6px_6px_0px_#881337] hover:-translate-y-1 cursor-pointer"
-            >
-              <div className="w-16 h-16 rounded-full bg-[#FEF08A] border-2 border-[#881337] shadow-[3px_3px_0px_#881337] flex items-center justify-center text-[#881337] group-hover:scale-110 transition-transform mb-4">
-                <Plus size={28} className="stroke-[2.5]" />
-              </div>
-              <h3 className="font-arc-display text-xl font-black text-[#881337] mb-1.5">
-                List your own event
-              </h3>
-              <p className="font-sans text-xs font-medium text-[#475569] max-w-[220px]">
-                Organizing something on or off campus? Add it from your profile.
-              </p>
-            </Link>
-          </div>
-
-        </div>
-      </div>
-
       <Footer />
     </div>
   );

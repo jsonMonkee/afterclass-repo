@@ -2,16 +2,29 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Users, Plus } from 'lucide-react';
+import {
+  Users,
+  Plus,
+  Sparkles,
+  Code2,
+  Music,
+  Rocket,
+  Clapperboard,
+  Camera,
+  HeartHandshake,
+  Megaphone,
+  ArrowUpRight,
+  Star,
+  Mail,
+} from 'lucide-react';
 import { campusClubs as fallbackClubs } from '../../data/amityData';
 import { afterclassApi } from '../../lib/api';
 import { useApp } from '../../context/AppContext';
 import Footer from '../../components/Footer';
-import ClubHeroDeck from '../../components/ClubHeroDeck';
-import PhoneClubCard from '../../components/PhoneClubCard';
+import CreatorCard from '../../components/CreatorCard';
 
 export default function ClubsPage() {
-  const { followedClubs, toggleFollow, searchQuery } = useApp();
+  const { searchQuery } = useApp();
   const [clubsList, setClubsList] = useState(fallbackClubs);
   const [selectedCategory, setSelectedCategory] = useState('All');
 
@@ -42,147 +55,178 @@ export default function ClubsPage() {
   }, []);
 
   const categories = [
-    'All', 
-    'Coding and technology', 
-    'Music', 
-    'Entrepreneurship', 
-    'Dance and performing arts', 
-    'Photography and media', 
-    'Social impact and volunteering'
+    { id: 'All', label: 'All', icon: Sparkles },
+    { id: 'Coding and technology', label: 'Tech', icon: Code2 },
+    { id: 'Music', label: 'Music', icon: Music },
+    { id: 'Entrepreneurship', label: 'Startups', icon: Rocket },
+    { id: 'Dance and performing arts', label: 'Dance', icon: Clapperboard },
+    { id: 'Photography and media', label: 'Photo & Film', icon: Camera },
+    { id: 'Social impact and volunteering', label: 'Impact', icon: HeartHandshake },
   ];
 
-  const filteredClubs = clubsList.filter(club => {
-    const matchesCat = selectedCategory === 'All' || club.category === selectedCategory;
-    const matchesQuery = !searchQuery || 
-                         club.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                         club.tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                         club.openRoles.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCat && matchesQuery;
-  });
-
   return (
-    <div className="bg-[#E11D48] min-h-screen text-[#000000] flex flex-col font-sans select-none selection:bg-[#FFFDF5] selection:text-[#E11D48]">
-      
-      {/* 1. HERO SECTION */}
-      <section className="arc-grain-red text-white pt-2 sm:pt-4 pb-12 sm:pb-20 relative overflow-hidden">
-        {/* Blended Clubs Hero Background Image */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <img
-            src="/images/clubs-hero-bg.jpg"
-            alt=""
-            className="w-full h-full object-cover object-bottom opacity-70"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#E11D48] via-[#E11D48]/40 to-[#E11D48]/80" />
-        </div>
+    <div className="bg-[#FFFDF5] min-h-screen text-[#0F172A] flex flex-col font-sans select-none selection:bg-[#E11D48] selection:text-[#FFFDF5]">
+      {/* 1. OPENING HUB — CLEAN PASTEL BENTO DESIGN */}
+      <section className="relative bg-[#FFFDF5] pt-12 sm:pt-16 pb-8 sm:pb-12 px-4 sm:px-8">
+        {/* Red Scalloped Edge Hanging From Navbar */}
+        <div
+          aria-hidden="true"
+          className="absolute top-0 inset-x-0 h-[14px] pointer-events-none"
+          style={{
+            backgroundImage: 'radial-gradient(circle at 10px 0px, #E11D48 10px, transparent 10.5px)',
+            backgroundSize: '20px 14px',
+            backgroundRepeat: 'repeat-x',
+          }}
+        />
 
-        <div className="relative z-10 max-w-3xl mx-auto pt-1 sm:pt-5 pb-1 sm:pb-2 px-4 sm:px-6 text-center flex flex-col items-center">
-          {/* Playful Tilted Sticker Eyebrow */}
-          <div className="inline-flex items-center gap-1.5 bg-[#FEF08A] text-[#881337] px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full border-2 border-[#881337] shadow-[2px_2px_0px_#881337] -rotate-2 hover:rotate-0 transition-transform mb-2 sm:mb-4">
-            <Users size={11} className="stroke-[2.5]" />
-            <span className="font-sans text-[9.5px] sm:text-[11px] font-black uppercase tracking-[0.14em]">
-              Campus Clubs
-            </span>
-          </div>
-
-          {/* Punchy Unquoted Headline with Yellow Accent */}
-          <h1 className="font-arc-display text-white text-[23px] sm:text-5xl font-black leading-[1.06] tracking-tight mb-1.5 sm:mb-3">
-            Find{' '}
-            <span className="relative inline-block text-[#FEF08A]">
-              your club
+        <div className="max-w-5xl mx-auto">
+          {/* Centered Header Row */}
+          <div className="flex flex-col items-center text-center mb-7 sm:mb-9">
+            <h1 className="font-arc-display text-3xl sm:text-5xl font-black text-[#0F172A] tracking-tight leading-tight">
+              Creators{' '}
               <span
-                aria-hidden="true"
-                className="absolute left-0 right-0 -bottom-0.5 sm:-bottom-1 h-1 sm:h-1.5 rounded-full bg-[#FEF08A]/45"
-              />
-            </span>{' '}
-            beyond class.
-          </h1>
-
-          {/* Clean Concise Subline */}
-          <p className="font-sans text-white/90 text-[12px] sm:text-[15px] max-w-md mx-auto font-medium leading-snug sm:leading-relaxed mb-5 sm:mb-3">
-            Coding, music ya drama 🎭 apni pasand ki society dhoondo aur seedha join karo.
-          </p>
-
-          {/* Compact Micro Meta Row (desktop/tablet) */}
-          <div className="hidden sm:flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs font-sans font-semibold text-white/80 mb-3">
-            <span>Auditions</span>
-            <span className="w-1 h-1 rounded-full bg-[#FEF08A]" />
-            <span>Recruitment</span>
-            <span className="w-1 h-1 rounded-full bg-[#FEF08A]" />
-            <span>Direct Join</span>
-          </div>
-
-          {/* Interactive 3D Fanned Club Deck */}
-          <div className="w-full flex items-center justify-center">
-            <ClubHeroDeck clubs={clubsList} />
-          </div>
-        </div>
-
-        <div className="scallop-bottom-cream"></div>
-      </section>
-
-      {/* 2. MAIN DIRECTORY */}
-      <div className="bg-[#FFFDF5] flex-1 py-8 sm:py-16 pb-28 md:pb-16 px-4 sm:px-8 md:px-12">
-        <div className="max-w-7xl mx-auto">
-          
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 pb-5 sm:pb-8 mb-7 sm:mb-12 border-b border-black/10">
-            <div>
-              <span className="font-sans text-[10.5px] sm:text-xs font-bold text-[#E11D48] uppercase tracking-[0.16em] block mb-1 sm:mb-2">
-                VERIFIED COLLECTIVES
+                className="text-[#E11D48] font-bold text-[1.22em] leading-none px-0.5"
+                style={{ fontFamily: "'Caveat', cursive" }}
+              >
+                Hub
               </span>
-              <h2 className="font-arc-display text-2xl sm:text-4xl text-[#000000] font-black tracking-tight">
-                Student-led clubs directory.
-              </h2>
-            </div>
-
-            <div className="flex flex-nowrap md:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 md:mx-0 md:px-0 pb-1 md:pb-0">
-              {categories.map(cat => (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-sans text-xs font-bold transition-all cursor-pointer ${
-                    selectedCategory === cat
-                      ? 'bg-[#E11D48] text-white shadow-sm'
-                      : 'bg-white border border-black/10 text-[#71717A] hover:border-[#E11D48] hover:text-[#E11D48]'
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
-            </div>
+            </h1>
+            <p className="font-sans text-xs sm:text-sm font-medium text-[#475569] mt-1.5 max-w-md">
+              Discover Amity creators, collaborate with brands, or get listed free.
+            </p>
           </div>
 
-          {/* Clubs Grid: 1 Club Card + List Your Own Club Card */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-            {filteredClubs.slice(0, 1).map(club => {
-              const isFollowed = followedClubs.has(club.id);
+          {/* 3-Card Minimal Flat Pastel Row (matches reference style) */}
+          <div className="grid grid-cols-3 gap-3 sm:gap-5">
+            {/* Card 1: Explore */}
+            <Link
+              href="/creators/explore"
+              className="group bg-[#F1E8FF] hover:bg-[#E9DAFF] rounded-[22px] sm:rounded-[28px] p-4 sm:p-6 transition-all duration-200 flex flex-col items-start justify-between min-h-[128px] sm:min-h-[185px] shadow-[0_6px_20px_-8px_rgba(126,34,206,0.25)] hover:-translate-y-0.5 cursor-pointer"
+            >
+              <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white flex items-center justify-center text-[#7E22CE] shadow-[0_4px_12px_-2px_rgba(126,34,206,0.18)] group-hover:scale-105 transition-transform">
+                <Users size={20} className="sm:w-6 sm:h-6 stroke-[2.2]" />
+              </span>
+              <div className="mt-4">
+                <h2 className="font-arc-display text-[13px] sm:text-lg font-extrabold text-[#1E1B4B] leading-tight">
+                  Explore
+                </h2>
+                <p className="font-sans text-[10px] sm:text-xs font-medium text-[#6B21A8]/80 mt-0.5 leading-tight">
+                  Campus creators
+                </p>
+              </div>
+            </Link>
 
-              return (
-                <PhoneClubCard 
-                  key={club.id}
-                  club={club}
-                  isFollowed={isFollowed}
-                  onToggleFollow={toggleFollow}
-                />
-              );
-            })}
+            {/* Card 2: Brands & PR */}
+            <Link
+              href="/creators/brands"
+              className="group bg-[#E0F2FE] hover:bg-[#D1ECFE] rounded-[22px] sm:rounded-[28px] p-4 sm:p-6 transition-all duration-200 flex flex-col items-start justify-between min-h-[128px] sm:min-h-[185px] shadow-[0_6px_20px_-8px_rgba(2,132,199,0.25)] hover:-translate-y-0.5 cursor-pointer"
+            >
+              <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white flex items-center justify-center text-[#0284C7] shadow-[0_4px_12px_-2px_rgba(2,132,199,0.18)] group-hover:scale-105 transition-transform">
+                <Megaphone size={20} className="sm:w-6 sm:h-6 stroke-[2.2]" />
+              </span>
+              <div className="mt-4">
+                <h2 className="font-arc-display text-[13px] sm:text-lg font-extrabold text-[#0C4A6E] leading-tight">
+                  Brands &amp; PR
+                </h2>
+                <p className="font-sans text-[10px] sm:text-xs font-medium text-[#0369A1]/80 mt-0.5 leading-tight">
+                  Collabs &amp; promos
+                </p>
+              </div>
+            </Link>
 
-            {/* List Your Own Club Card */}
+            {/* Card 3: List Yourself */}
             <Link
               href="/profile?type=club"
-              className="group min-h-[320px] rounded-[28px] border-2 border-dashed border-[#881337]/40 hover:border-[#E11D48] bg-white/70 hover:bg-[#FFF1F2]/60 flex flex-col items-center justify-center p-8 text-center transition-all duration-200 hover:shadow-[6px_6px_0px_#881337] hover:-translate-y-1 cursor-pointer"
+              className="group bg-[#FEF3C7] hover:bg-[#FDEBAE] rounded-[22px] sm:rounded-[28px] p-4 sm:p-6 transition-all duration-200 flex flex-col items-start justify-between min-h-[128px] sm:min-h-[185px] shadow-[0_6px_20px_-8px_rgba(217,119,6,0.25)] hover:-translate-y-0.5 cursor-pointer"
             >
-              <div className="w-16 h-16 rounded-full bg-[#FEF08A] border-2 border-[#881337] shadow-[3px_3px_0px_#881337] flex items-center justify-center text-[#881337] group-hover:scale-110 transition-transform mb-4">
-                <Plus size={28} className="stroke-[2.5]" />
+              <span className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white flex items-center justify-center text-[#D97706] shadow-[0_4px_12px_-2px_rgba(217,119,6,0.18)] group-hover:scale-105 transition-transform">
+                <Plus size={20} className="sm:w-6 sm:h-6 stroke-[2.5]" />
+              </span>
+              <div className="mt-4">
+                <h2 className="font-arc-display text-[13px] sm:text-lg font-extrabold text-[#451A03] leading-tight">
+                  List Yourself
+                </h2>
+                <p className="font-sans text-[10px] sm:text-xs font-medium text-[#B45309]/80 mt-0.5 leading-tight">
+                  Join free
+                </p>
               </div>
-              <h3 className="font-arc-display text-xl font-black text-[#881337] mb-1.5">
-                List your own club
-              </h3>
-              <p className="font-sans text-xs font-medium text-[#475569] max-w-[220px]">
-                Running a society or collective? Add it from your profile.
-              </p>
             </Link>
           </div>
 
+          <div className="mt-6 flex justify-center">
+            <a
+              href="mailto:theafterclasscommunity@gmail.com"
+              className="inline-flex items-center gap-1.5 bg-white hover:bg-[#FEF3C7] text-[#881337] border border-[#881337]/25 px-4 py-1.5 rounded-full font-sans text-xs font-semibold shadow-xs transition-colors"
+            >
+              <Mail size={14} className="stroke-[2.4] text-[#E11D48]" />
+              <span>theafterclasscommunity@gmail.com</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. MAIN DIRECTORY */}
+      <div id="creators-grid" className="bg-[#FFFDF5] flex-1 pt-4 sm:pt-8 pb-28 md:pb-16 px-4 sm:px-8">
+        <div className="max-w-5xl mx-auto">
+          {/* Centered Category Icon Chips */}
+          <div className="flex items-center justify-center pb-6 sm:pb-8 mb-8 border-b border-[#881337]/10">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+              {categories.map((cat) => {
+                const Icon = cat.icon;
+                const isActive = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`group inline-flex items-center gap-2 px-4 py-2 rounded-2xl font-arc-display text-xs sm:text-sm font-bold tracking-tight border-2 border-[#881337] transition-all duration-150 cursor-pointer select-none ${
+                      isActive
+                        ? 'bg-[#E11D48] text-white shadow-[3px_3px_0px_#881337] -translate-y-0.5'
+                        : 'bg-white text-[#881337] shadow-[2px_2px_0px_#881337] hover:bg-[#FEF08A] hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#881337]'
+                    }`}
+                  >
+                    <Icon
+                      size={14}
+                      className={`stroke-[2.5] transition-transform group-hover:scale-110 ${
+                        isActive ? 'text-[#FEF08A]' : 'text-[#E11D48]'
+                      }`}
+                    />
+                    <span>{cat.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Creator-Only Horizontally Slidable Compact Square Row */}
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pt-2 pb-5 px-2 no-scrollbar">
+            <CreatorCard
+              creator={{
+                id: 'jethalal-das',
+                instagram: 'jethalal.das',
+                image: '/images/jethalal.jpg',
+                description: 'Gada Electronics owner & part-time campus legend. Chai, jalebi-fafda, and daily chaos.',
+                niches: ['Food', 'Vlogging', 'Comedy'],
+                followers: 2500,
+                verified: true,
+              }}
+            />
+
+            {/* List Yourself as a Creator Card */}
+            <Link
+              href="/profile?type=club"
+              className="group w-[225px] sm:w-[240px] aspect-square shrink-0 snap-start rounded-[24px] border-2 border-dashed border-[#881337]/40 hover:border-[#E11D48] bg-white/70 hover:bg-[#FFF1F2]/60 flex flex-col items-center justify-center p-5 text-center transition-all duration-200 hover:shadow-[4px_4px_0px_#881337] hover:-translate-y-1 cursor-pointer"
+            >
+              <div className="w-12 h-12 rounded-full bg-[#FEF08A] border-2 border-[#881337] shadow-[2px_2px_0px_#881337] flex items-center justify-center text-[#881337] group-hover:scale-110 transition-transform mb-3">
+                <Plus size={22} className="stroke-[2.5]" />
+              </div>
+              <h3 className="font-arc-display text-base font-black text-[#881337] leading-tight mb-1">
+                List yourself as a creator
+              </h3>
+              <p className="font-sans text-[11px] font-medium text-[#475569] max-w-[175px] leading-snug">
+                Add your photo, handle, bio &amp; followers.
+              </p>
+            </Link>
+          </div>
         </div>
       </div>
 

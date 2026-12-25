@@ -187,19 +187,20 @@ export default function DhandaPage() {
             </div>
           </div>
 
-          {/* Dhanda Cards Grid (4 per row on desktop) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Dhanda Horizontally Slidable Row (keeps full card design intact) */}
+          <div className="flex overflow-x-auto snap-x snap-mandatory gap-5 pt-3 pb-6 px-2 sm:px-3 no-scrollbar">
             {filteredBusinesses.map(biz => (
-              <DhandaCard 
-                key={biz.id}
-                business={biz}
-              />
+              <div key={biz.id} className="w-[285px] sm:w-[300px] shrink-0 snap-start flex">
+                <div className="w-full">
+                  <DhandaCard business={biz} />
+                </div>
+              </div>
             ))}
 
             {/* List Your Own Dhanda Card */}
             <Link
               href="/profile?type=dhanda"
-              className="group min-h-[340px] rounded-[28px] border-2 border-dashed border-[#881337]/40 hover:border-[#E11D48] bg-white/70 hover:bg-[#FFF1F2]/60 flex flex-col items-center justify-center p-8 text-center transition-all duration-200 hover:shadow-[6px_6px_0px_#881337] hover:-translate-y-1 cursor-pointer"
+              className="group w-[285px] sm:w-[300px] shrink-0 snap-start min-h-[340px] rounded-[28px] border-2 border-dashed border-[#881337]/40 hover:border-[#E11D48] bg-white/70 hover:bg-[#FFF1F2]/60 flex flex-col items-center justify-center p-8 text-center transition-all duration-200 hover:shadow-[6px_6px_0px_#881337] hover:-translate-y-1 cursor-pointer"
             >
               <div className="w-16 h-16 rounded-full bg-[#FEF08A] border-2 border-[#881337] shadow-[3px_3px_0px_#881337] flex items-center justify-center text-[#881337] group-hover:scale-110 transition-transform mb-4">
                 <Plus size={28} className="stroke-[2.5]" />
@@ -213,38 +214,72 @@ export default function DhandaPage() {
             </Link>
           </div>
 
-          {/* Promotion Callout Banner */}
-          <div className="mt-20 bg-[#0D0F14] text-white rounded-[36px] p-8 sm:p-12 border-2 border-white/10 shadow-[0_25px_60px_rgba(0,0,0,0.5)] relative overflow-hidden flex flex-col items-center text-center gap-6">
-            {/* Blended Hostel & Map Pin Background Image */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden">
-              <img
-                src="/images/hostel-card-bg.jpg"
-                alt=""
-                className="w-full h-full object-cover object-center opacity-65"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0D0F14]/85 via-[#0D0F14]/45 to-[#0D0F14]/75" />
+          {/* Promotion Callout Banner — Split Editorial Redesign */}
+          <div className="mt-16 sm:mt-20 bg-[#111318] text-white rounded-[32px] p-7 sm:p-11 lg:p-12 border-2 border-[#881337] shadow-[8px_8px_0px_#881337] relative overflow-hidden">
+            {/* Subtle Blended Dot-Grid Pattern */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-20"
+              style={{
+                backgroundImage: 'radial-gradient(rgba(254, 240, 138, 0.7) 1.2px, transparent 1.2px)',
+                backgroundSize: '20px 20px',
+                maskImage: 'radial-gradient(ellipse 80% 90% at 85% 50%, black 20%, transparent 75%)',
+                WebkitMaskImage: 'radial-gradient(ellipse 80% 90% at 85% 50%, black 20%, transparent 75%)',
+              }}
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#E11D48]/25 blur-3xl"
+            />
+
+            <div className="relative z-10 flex flex-col items-center text-center">
+              <span className="inline-flex items-center gap-1.5 bg-[#FEF08A] text-[#881337] border-2 border-[#881337] shadow-[2px_2px_0px_#881337] px-3.5 py-1 rounded-full font-arc-mono text-[10.5px] font-black uppercase tracking-[0.14em] mb-4">
+                <span>✨</span>
+                <span>Early Launch Offer</span>
+              </span>
+
+              <h3 className="font-arc-display text-2xl sm:text-4xl text-white font-black tracking-tight leading-[1.08] max-w-2xl mb-3">
+                Own a business or side hustle? Put it on the map.
+              </h3>
+
+              <p className="font-sans text-sm sm:text-base text-white/80 leading-relaxed font-medium max-w-xl mb-6">
+                Student or not — if you run a brand, cafe, freelance gig, bakery, thrift store, or local service, anyone can list it here to reach the Amity Kolkata crowd.
+              </p>
+
+              <Link
+                href="/profile?type=dhanda"
+                className="inline-flex items-center justify-center gap-2.5 bg-[#E11D48] hover:bg-[#BE123C] text-white font-arc-display font-black text-sm uppercase tracking-wide px-8 py-3.5 rounded-2xl border-2 border-black shadow-[4px_4px_0px_#FEF08A] hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#FEF08A] transition-all cursor-pointer"
+              >
+                <span>Submit your Dhanda</span>
+                <span>→</span>
+              </Link>
+
+              {/* 3 Perk Cards in One Line */}
+              <div className="w-full max-w-3xl mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {[
+                  { emoji: '💸', title: 'Free Launch Listing', sub: 'No fee for early listings' },
+                  { emoji: '🎯', title: 'Direct Amity Reach', sub: 'Seen by campus students daily' },
+                  { emoji: '🌍', title: 'Open to Everyone', sub: 'Students, startups & local brands' },
+                ].map((perk) => (
+                  <div
+                    key={perk.title}
+                    className="flex items-center gap-3 bg-white/8 hover:bg-white/12 border border-white/15 rounded-2xl px-4 py-3.5 backdrop-blur-sm transition-colors text-left"
+                  >
+                    <span className="w-10 h-10 rounded-xl bg-[#FEF08A]/15 border border-[#FEF08A]/30 flex items-center justify-center text-lg shrink-0">
+                      {perk.emoji}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-arc-display text-sm font-bold text-white leading-tight">
+                        {perk.title}
+                      </p>
+                      <p className="font-sans text-[11px] text-white/65 mt-0.5">
+                        {perk.sub}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
-
-            <div className="relative z-10 inline-flex items-center gap-2 bg-white/10 backdrop-blur-xs text-[#FEF08A] border border-white/15 px-4 py-1 rounded-full font-arc-mono text-xs uppercase tracking-wider">
-              <span>💰</span>
-              <span>EARLY LAUNCH OFFER</span>
-            </div>
-
-            <h3 className="relative z-10 font-arc-display text-2xl sm:text-4xl text-white font-black tracking-tight max-w-2xl drop-shadow-sm">
-              Hostel se dhanda chalate ho? Put it on the map.
-            </h3>
-
-            <p className="relative z-10 font-sans text-sm sm:text-base text-white/90 leading-relaxed font-medium max-w-xl">
-              Graphic design, homemade cakes, fashion thrifting, coding projects ya campus photography 🚀 register your venture today for free before promotion slots fill up.
-            </p>
-
-            <Link
-              href="/profile?type=dhanda"
-              className="relative z-10 inline-flex items-center justify-center gap-3 bg-[#E11D48] hover:bg-[#BE123C] text-white font-arc-display font-black text-sm uppercase tracking-wide px-8 py-4 rounded-full shadow-lg transition-all duration-200 hover:scale-105 active:scale-95"
-            >
-              <span>SUBMIT YOUR DHANDA PROFILE</span>
-              <span>→</span>
-            </Link>
           </div>
 
         </div>

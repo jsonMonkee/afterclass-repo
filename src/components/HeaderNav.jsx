@@ -30,19 +30,19 @@ export default function HeaderNav() {
   const navLinks = [
     { href: '/', label: 'Home' },
     { href: '/events', label: 'Events' },
-    { href: '/clubs', label: 'Clubs' },
+    { href: '/creators', label: 'Creators' },
     { href: '/dhanda', label: 'Dhanda', iconMoney: true },
-    { href: '/opportunities', label: 'Opportunities', comingSoon: true },
-    { href: '/notices', label: 'Notices' },
+    { href: '/opportunities', label: 'Work', comingSoon: true },
     { href: '/developers', label: 'Developers' },
   ];
 
   const isMinimalHeader = pathname === '/notices' || pathname === '/profile';
+  const isCreatorsPage = pathname?.startsWith('/creators') || pathname?.startsWith('/clubs');
 
   return (
     <nav className="relative z-30 max-w-[80rem] w-full mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-6 pb-4">
-      <div className="relative flex items-center justify-between gap-3">
-        {/* Brand wordmark (centered in mobile top bar without "for amity" on /notices and /profile) */}
+      <div className={`relative flex items-center justify-between gap-3 ${isCreatorsPage ? 'min-h-[40px]' : ''}`}>
+        {/* Brand wordmark (left-aligned on /creators, centered on /notices and /profile on mobile) */}
         <Link
           href="/"
           className={`flex items-baseline gap-1.5 group transition-transform hover:scale-[1.02] shrink-0 ${
@@ -54,7 +54,11 @@ export default function HeaderNav() {
           <span className="text-white font-arc-display text-2xl sm:text-3xl font-extrabold tracking-tight">
             afterclass
           </span>
-          {!isMinimalHeader && (
+          {(pathname?.startsWith('/creators') || pathname?.startsWith('/clubs')) ? (
+            <span className="ml-1.5 inline-flex items-center bg-[#FACC15] text-black font-arc-mono text-[10px] sm:text-xs font-black italic uppercase tracking-wider px-2.5 sm:px-3 py-1 rounded-xl border-2 border-black shadow-[3px_3px_0px_#000000] leading-none">
+              CREATORS
+            </span>
+          ) : !isMinimalHeader && (
             <span className="text-white/80 font-arc-mono text-[10px] sm:text-xs font-semibold tracking-wider uppercase">
               for amity
             </span>
@@ -97,25 +101,21 @@ export default function HeaderNav() {
 
         {/* Right Action & Profile Icon & Phone/Tablet Menu Toggle */}
         <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 ml-auto lg:ml-0">
-          <button
-            type="button"
-            onClick={() => setCommunityModalOpen(true)}
-            className="hidden sm:inline-flex items-center justify-center whitespace-nowrap shrink-0 bg-white text-[#881337] hover:bg-[#FFFDF5] text-[11px] font-arc-mono font-bold uppercase tracking-wider px-4 lg:px-5 py-2.5 rounded-xl transition-all shadow-sm hover:shadow cursor-pointer"
+          {/* Notices Bell Icon Link - All screen sizes (hidden on mobile for /notices and /creators) */}
+          <Link
+            href="/notices"
+            aria-label="Campus Notices"
+            title="Campus Notices"
+            className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 ${
+              pathname === '/notices'
+                ? 'hidden lg:flex bg-white text-[#E11D48] shadow-md scale-105'
+                : isCreatorsPage
+                  ? 'hidden lg:flex bg-white/15 text-white hover:bg-white/25 hover:text-white border border-white/20'
+                  : 'bg-white/15 text-white hover:bg-white/25 hover:text-white border border-white/20'
+            }`}
           >
-            JOIN COMMUNITY
-          </button>
-
-          {/* Notices Bell Icon Link - Mobile/Tablet only (hidden when already on /notices) */}
-          {pathname !== '/notices' && (
-            <Link
-              href="/notices"
-              aria-label="Campus Notices"
-              title="Campus Notices"
-              className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-200 bg-white/15 text-white hover:bg-white/25 hover:text-white border border-white/20"
-            >
-              <Bell size={17} className="stroke-[2.5]" />
-            </Link>
-          )}
+            <Bell size={17} className="stroke-[2.5]" />
+          </Link>
 
           {/* Profile Icon Link - Rightmost (Desktop only) */}
           <Link
@@ -186,18 +186,6 @@ export default function HeaderNav() {
               );
             })}
 
-            <div className="pt-1.5 mt-1 border-t border-white/10">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setCommunityModalOpen(true);
-                }}
-                className="w-full block text-center bg-white text-[#881337] font-arc-mono text-[11px] font-bold py-2 rounded-xl uppercase tracking-wider shadow-sm cursor-pointer"
-              >
-                JOIN COMMUNITY
-              </button>
-            </div>
           </div>
         </>
       )}

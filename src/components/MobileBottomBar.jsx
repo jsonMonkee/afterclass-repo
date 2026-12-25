@@ -30,7 +30,7 @@ function MoneyBagIcon({ size = 18, className = '' }) {
 const NAV_ITEMS = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/events', label: 'Events', icon: Calendar },
-  { href: '/clubs', label: 'Clubs', icon: Users },
+  { href: '/creators', label: 'Creators', icon: Users },
   { href: '/dhanda', label: 'Dhanda', icon: MoneyBagIcon },
   { href: '/opportunities', label: 'Work', icon: Briefcase, comingSoon: true }
 ];

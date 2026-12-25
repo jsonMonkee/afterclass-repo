@@ -1,6 +1,15 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  async redirects() {
+    return [
+      {
+        source: '/clubs',
+        destination: '/creators',
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     const backendOrigin = (process.env.AFTERCLASS_API_URL || 'http://localhost:8100').replace(/\/$/, '');
     return [

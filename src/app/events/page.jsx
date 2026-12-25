@@ -2,73 +2,35 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Plus } from 'lucide-react';
-import { campusEvents as fallbackEvents } from '../../data/amityData';
+import { Plus, X } from 'lucide-react';
 import { afterclassApi } from '../../lib/api';
 import { useApp } from '../../context/AppContext';
 import Footer from '../../components/Footer';
 import SocialEventCard from '../../components/SocialEventCard';
 
-const SPOTLIGHT_MOCK_EVENTS = [
-  {
-    id: 'mock-beyond-clouds',
-    title: 'Beyond The Clouds',
-    badge: 'OPEN AIR ROOFTOP',
-    date: 'SAT · 26 DEC',
-    time: '3:00 PM onwards',
-    venue: 'Glook The Sky Lounge, Kolkata',
-    description: '11 hours of magic above the skyline with Aalika, Aayna, Arcane, Melonfluxx, Nash & more.',
-    image: '/images/beyond-the-clouds.jpg',
-  },
-  {
-    id: 'mock-amiphoria',
-    title: 'Amiphoria Cultural Night',
-    badge: 'FLAGSHIP FEST',
-    date: 'FRI · 20 NOV',
-    time: '5:30 PM',
-    venue: 'Main Amphitheatre, Amity Kolkata',
-    description: 'Dance battles, live bands, and the biggest student crowd of the semester.',
-    image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&h=1200&q=80',
-  },
-  {
-    id: 'mock-unplugged',
-    title: 'Acoustic Unplugged Evening',
-    badge: 'MUSIC NIGHT',
-    date: 'SAT · 28 NOV',
-    time: '6:00 PM',
-    venue: 'Lawn Stage, Block C',
-    description: 'Indie covers, chai stalls, and sunset jams hosted by the campus music society.',
-    image: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&h=1200&q=80',
-  },
-  {
-    id: 'mock-hackamity',
-    title: 'HackAmity 24H Sprint',
-    badge: 'HACKATHON',
-    date: 'SUN · 06 DEC',
-    time: '9:00 AM',
-    venue: 'Innovation Lab, Block B',
-    description: 'Build fast with friends, win prizes worth ₹50K, and fuel up on late-night Maggi.',
-    image: 'https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&h=1200&q=80',
-  },
-  {
-    id: 'mock-openmic',
-    title: 'Campus Open Mic & Standup',
-    badge: 'COMEDY & POETRY',
-    date: 'FRI · 11 DEC',
-    time: '4:30 PM',
-    venue: 'Auditorium 2, Amity Kolkata',
-    description: 'Bring your funniest 5-minute set, slam poetry, or storytelling to the mic.',
-    image: 'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?auto=format&fit=crop&w=900&h=1200&q=80',
-  },
-];
+const FEATURED_EVENT = {
+  id: 'beyond-the-clouds',
+  title: 'Beyond The Clouds',
+  category: 'OPEN AIR ROOFTOP',
+  club: 'Afterclass',
+  badge: 'OPEN AIR ROOFTOP',
+  date: 'SAT · 26 DEC',
+  time: '3:00 PM onwards',
+  venue: 'Glook The Sky Lounge, Kolkata',
+  description: '11 hours of magic above the skyline with Aalika, Aayna, Arcane, Melonfluxx, Nash & more.',
+  image: '/images/beyond-the-clouds.jpg',
+  verified: true,
+};
 
 export default function EventsPage() {
   const { savedItems, toggleSave, searchQuery } = useApp();
-  const [eventsList, setEventsList] = useState(fallbackEvents);
+  const [eventsList, setEventsList] = useState([FEATURED_EVENT]);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [eventTab, setEventTab] = useState('upcoming');
   const [spotlightIndex, setSpotlightIndex] = useState(0);
+  const [previewImage, setPreviewImage] = useState(null);
 
-  const spotlightEvents = [...SPOTLIGHT_MOCK_EVENTS, ...eventsList].slice(0, 5);
+  const spotlightEvents = eventsList.slice(0, 5);
   const activeSpotlight = spotlightEvents[spotlightIndex % Math.max(spotlightEvents.length, 1)] || null;
   const prevSpotlight = spotlightEvents.length > 1
     ? spotlightEvents[(spotlightIndex - 1 + spotlightEvents.length) % spotlightEvents.length]
@@ -112,7 +74,7 @@ export default function EventsPage() {
     return () => { active = false; };
   }, []);
 
-  const allEvents = [SPOTLIGHT_MOCK_EVENTS[0], ...eventsList.filter((ev) => ev.id !== 'mock-beyond-clouds')];
+  const allEvents = [FEATURED_EVENT, ...eventsList.filter((ev) => ev.id !== 'beyond-the-clouds')];
   const categories = ['All', ...Array.from(new Set(allEvents.map(ev => ev.category).filter(Boolean)))];
 
   const filteredEvents = allEvents.filter(ev => {
@@ -239,44 +201,82 @@ export default function EventsPage() {
       <div className="flex-1 pt-8 pb-28 sm:py-16 px-5 sm:px-12">
         <div className="max-w-6xl mx-auto">
 
-          {/* Section Header */}
-          <div className="pb-5 sm:pb-8 mb-6 sm:mb-10 border-b border-black/10 pl-1">
-            <h1 className="font-arc-display text-3xl sm:text-4xl text-[#000000] font-black tracking-tight mb-1">
-              Events
-            </h1>
-            <p className="font-sans text-xs sm:text-sm text-[#475569] leading-snug">
-              Student-led fests, gigs &amp; meetups on and off campus.
-            </p>
-          </div>
-
-          {/* Horizontally Slidable Events Row */}
-          <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 pl-1 pr-5 sm:px-0">
-            {filteredEvents.map(event => (
-              <div key={event.id} className="w-[215px] sm:w-[245px] shrink-0 snap-start">
-                <SocialEventCard
-                  event={event}
-                  isSaved={savedItems.has(event.id)}
-                  onToggleSave={toggleSave}
-                />
-              </div>
-            ))}
-
-            {/* List Your Own Event Card */}
-            <Link
-              href="/profile?type=event"
-              className="group w-[215px] sm:w-[245px] shrink-0 snap-start aspect-[4/5] rounded-[24px] border-2 border-dashed border-[#881337]/40 hover:border-[#E11D48] bg-white/70 hover:bg-[#FFF1F2]/60 flex flex-col items-center justify-center p-5 text-center transition-all duration-200 hover:shadow-[4px_4px_0px_#881337] hover:-translate-y-1 cursor-pointer"
-            >
-              <div className="w-16 h-16 rounded-full bg-[#FEF08A] border-2 border-[#881337] shadow-[3px_3px_0px_#881337] flex items-center justify-center text-[#881337] group-hover:scale-110 transition-transform mb-4">
-                <Plus size={28} className="stroke-[2.5]" />
-              </div>
-              <h3 className="font-arc-display text-xl font-black text-[#881337] mb-1.5">
-                List your own event
-              </h3>
-              <p className="font-sans text-xs font-medium text-[#475569] max-w-[220px]">
-                Organizing something on or off campus? Add it from your profile.
+          {/* Section Header with Upcoming / Past Pills */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 sm:pb-8 mb-6 sm:mb-10 border-b border-black/10 pl-1">
+            <div>
+              <h1 className="font-arc-display text-3xl sm:text-4xl text-[#000000] font-black tracking-tight mb-1">
+                Events
+              </h1>
+              <p className="font-sans text-xs sm:text-sm text-[#475569] leading-snug">
+                Student-led fests, gigs &amp; meetups on and off campus.
               </p>
-            </Link>
+            </div>
+
+            <div className="inline-flex items-center gap-2 bg-white border-2 border-[#881337] rounded-full p-1 shadow-[3px_3px_0px_#881337] w-fit">
+              <button
+                type="button"
+                onClick={() => setEventTab('upcoming')}
+                className={`px-4 py-1.5 rounded-full font-arc-display text-xs font-bold transition-all cursor-pointer ${
+                  eventTab === 'upcoming'
+                    ? 'bg-[#E11D48] text-white shadow-xs'
+                    : 'text-[#881337] hover:bg-[#FFF1F2]'
+                }`}
+              >
+                Upcoming
+              </button>
+              <button
+                type="button"
+                onClick={() => setEventTab('past')}
+                className={`px-4 py-1.5 rounded-full font-arc-display text-xs font-bold transition-all cursor-pointer ${
+                  eventTab === 'past'
+                    ? 'bg-[#E11D48] text-white shadow-xs'
+                    : 'text-[#881337] hover:bg-[#FFF1F2]'
+                }`}
+              >
+                Past Events
+              </button>
+            </div>
           </div>
+
+          {eventTab === 'upcoming' ? (
+            <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 pl-1 pr-5 sm:px-0">
+              {filteredEvents.map(event => (
+                <div
+                  key={event.id}
+                  onClick={() => event.image && setPreviewImage({ src: event.image, alt: event.title })}
+                  className="w-[215px] sm:w-[245px] shrink-0 snap-start cursor-pointer"
+                >
+                  <SocialEventCard
+                    event={event}
+                    isSaved={savedItems.has(event.id)}
+                    onToggleSave={toggleSave}
+                  />
+                </div>
+              ))}
+
+              {/* List Your Own Event Card */}
+              <Link
+                href="/profile?type=event"
+                className="group w-[215px] sm:w-[245px] shrink-0 snap-start aspect-[4/5] rounded-[24px] border-2 border-dashed border-[#881337]/40 hover:border-[#E11D48] bg-white/70 hover:bg-[#FFF1F2]/60 flex flex-col items-center justify-center p-5 text-center transition-all duration-200 hover:shadow-[4px_4px_0px_#881337] hover:-translate-y-1 cursor-pointer"
+              >
+                <div className="w-16 h-16 rounded-full bg-[#FEF08A] border-2 border-[#881337] shadow-[3px_3px_0px_#881337] flex items-center justify-center text-[#881337] group-hover:scale-110 transition-transform mb-4">
+                  <Plus size={28} className="stroke-[2.5]" />
+                </div>
+                <h3 className="font-arc-display text-xl font-black text-[#881337] mb-1.5">
+                  List your own event
+                </h3>
+                <p className="font-sans text-xs font-medium text-[#475569] max-w-[220px]">
+                  Organizing something on or off campus? Add it from your profile.
+                </p>
+              </Link>
+            </div>
+          ) : (
+            <div className="rounded-2xl border-2 border-dashed border-black/15 bg-white/60 px-6 py-10 text-center">
+              <p className="font-sans text-xs sm:text-sm font-medium text-[#64748B]">
+                No past events yet. Completed campus events will appear here.
+              </p>
+            </div>
+          )}
 
         </div>
       </div>
@@ -284,6 +284,29 @@ export default function EventsPage() {
       <div className="hidden md:block">
         <Footer />
       </div>
+
+      {/* Full-Size Event Poster Lightbox */}
+      {previewImage && (
+        <div
+          onClick={() => setPreviewImage(null)}
+          className="fixed inset-0 z-[9999] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setPreviewImage(null)}
+            aria-label="Close image preview"
+            className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white text-[#0F172A] flex items-center justify-center shadow-lg hover:scale-105 transition-transform cursor-pointer"
+          >
+            <X size={20} className="stroke-[2.5]" />
+          </button>
+          <img
+            src={previewImage.src}
+            alt={previewImage.alt}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[88vh] max-w-[92vw] rounded-2xl object-contain shadow-2xl"
+          />
+        </div>
+      )}
     </div>
   );
 }
