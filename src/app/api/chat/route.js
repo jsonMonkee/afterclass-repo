@@ -47,7 +47,7 @@ NOTICES:
 ${noticesText}
 
 HOW TO SUBMIT:
-- Students can submit a Club (/profile?type=club), Event (/profile?type=event), or Dhanda (/profile?type=dhanda) from the Profile page. Dhanda supports 16:9 cover and 1:1 logo uploads. Everything goes to the Super Admin panel for review.
+- Students can submit a Creator (/profile?type=club), Event (/profile?type=event — goes live immediately), or Dhanda (/profile?type=dhanda) from the Profile page. Dhanda supports 16:9 cover and 1:1 logo uploads. Creators and Dhanda go to the Super Admin panel for review.
 `.trim();
 }
 

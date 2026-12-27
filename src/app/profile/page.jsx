@@ -57,7 +57,7 @@ const TYPE_META = {
     rolePlaceholder: 'e.g. Music Society',
     descPlaceholder: 'Share what this event is about, prizes, or entry notes.',
     accent: 'bg-[#0284C7] text-white',
-    submitLabel: 'Submit Event for Review',
+    submitLabel: 'Post Event Live',
   },
   dhanda: {
     label: 'Dhanda',
@@ -230,7 +230,7 @@ export default function ProfilePage() {
           cover_image_url: coverImageUrl,
           logo_url: logoUrl,
           passcode_used: null,
-          status: 'pending',
+          status: profileType === 'event' ? 'approved' : 'pending',
         },
       ]);
 

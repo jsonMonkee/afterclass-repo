@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Plus, X } from 'lucide-react';
 import { afterclassApi } from '../../lib/api';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import { useApp } from '../../context/AppContext';
 import Footer from '../../components/Footer';
 import SocialEventCard from '../../components/SocialEventCard';
@@ -49,28 +50,62 @@ export default function EventsPage() {
 
   useEffect(() => {
     let active = true;
-    afterclassApi.getEvents()
-      .then((res) => {
-        if (!active || !res?.data?.length) return;
-        const mapped = res.data.map((ev) => ({
-          id: ev.id,
-          title: ev.title,
-          category: ev.badge || 'Cultural & Music',
-          club: ev.organizer || 'Afterclass',
-          clubId: ev.clubId || '',
-          date: ev.date,
-          time: ev.time,
-          venue: ev.location,
-          status: 'Registration open',
-          badge: ev.badge || 'CAMPUS EVENT',
-          description: ev.description || '',
-          image: ev.image || '',
-          organizer: ev.organizer || '',
-          verified: true,
-        }));
-        setEventsList(mapped);
-      })
-      .catch(() => {});
+    const loadEvents = async () => {
+      try {
+        if (isSupabaseConfigured && supabase) {
+          const { data } = await supabase
+            .from('profile_submissions')
+            .select('*')
+            .eq('profile_type', 'event')
+            .eq('status', 'approved')
+            .order('created_at', { ascending: false });
+          if (active && Array.isArray(data) && data.length > 0) {
+            const mapped = data.map((ev) => ({
+              id: ev.id,
+              title: ev.organization || ev.name || 'Campus Event',
+              category: ev.event_badge || ev.category || 'CAMPUS EVENT',
+              club: ev.role || ev.name || 'Afterclass',
+              date: ev.event_date || 'TBA',
+              time: ev.event_time || '',
+              venue: ev.event_venue || 'Amity Kolkata',
+              status: 'Registration open',
+              badge: ev.event_badge || 'CAMPUS EVENT',
+              description: ev.description || '',
+              image: ev.cover_image_url || ev.logo_url || '',
+              organizer: ev.role || ev.name || 'Afterclass',
+              verified: true,
+            }));
+            setEventsList([FEATURED_EVENT, ...mapped]);
+            return;
+          }
+        }
+      } catch {}
+
+      afterclassApi.getEvents()
+        .then((res) => {
+          if (!active || !res?.data?.length) return;
+          const mapped = res.data.map((ev) => ({
+            id: ev.id,
+            title: ev.title,
+            category: ev.badge || 'Cultural & Music',
+            club: ev.organizer || 'Afterclass',
+            clubId: ev.clubId || '',
+            date: ev.date,
+            time: ev.time,
+            venue: ev.location,
+            status: 'Registration open',
+            badge: ev.badge || 'CAMPUS EVENT',
+            description: ev.description || '',
+            image: ev.image || '',
+            organizer: ev.organizer || '',
+            verified: true,
+          }));
+          setEventsList(mapped);
+        })
+        .catch(() => {});
+    };
+
+    loadEvents();
     return () => { active = false; };
   }, []);
 

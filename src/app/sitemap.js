@@ -4,7 +4,7 @@ export default function sitemap() {
 
   const routes = [
     '',
-    '/clubs',
+    '/creators',
     '/dhanda',
     '/events',
     '/opportunities',
@@ -16,7 +16,7 @@ export default function sitemap() {
     url: `${baseUrl}${route}`,
     lastModified,
     changeFrequency: route === '' || route === '/dhanda' ? 'daily' : 'weekly',
-    priority: route === '' ? 1.0 : route === '/dhanda' || route === '/clubs' ? 0.9 : 0.7,
+    priority: route === '' ? 1.0 : route === '/dhanda' || route === '/creators' ? 0.9 : 0.7,
   }));
 }
 

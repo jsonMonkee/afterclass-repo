@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { studentBusinesses as fallbackBusinesses } from '../../data/amityData';
 import { afterclassApi } from '../../lib/api';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
 import Footer from '../../components/Footer';
 import DhandaCard from '../../components/DhandaCard';
 
@@ -25,33 +26,70 @@ export default function DhandaPage() {
 
   useEffect(() => {
     let active = true;
-    afterclassApi.getDhandaListings()
-      .then((res) => {
-        if (!active || !res?.data?.length) return;
-        const mapped = res.data.map((item) => {
-          const fallbackMatch = fallbackBusinesses.find((f) => f.id === item.id);
-          return {
-            id: item.id,
-            name: item.title || item.name || fallbackMatch?.name || 'Campus Venture',
-            founder: item.sellerName || item.seller_name || fallbackMatch?.founder || 'Amity Student',
-            businessType: fallbackMatch?.businessType || item.category || 'Student Venture',
-            category: item.category || fallbackMatch?.category || 'Student Business',
-            badge: item.badge || fallbackMatch?.badge || 'VERIFIED',
-            icon: fallbackMatch?.icon || '💼',
-            tagline: item.description || fallbackMatch?.tagline || '',
-            description: item.description || fallbackMatch?.tagline || '',
-            priceRange: fallbackMatch?.priceRange || (item.price ? `₹${item.price}` : item.priceUnit || 'Contact'),
-            instagram: fallbackMatch?.instagram || '',
-            website: item.websiteUrl || item.website_url || fallbackMatch?.website || '',
-            phone: item.contactNumber || item.contact_number || fallbackMatch?.phone || '',
-            image: item.imageUrl || item.image_url || fallbackMatch?.image || '',
-            logo: fallbackMatch?.logo || item.imageUrl || item.image_url || '',
-            verified: Boolean(item.verifiedStudent ?? item.verified_student ?? true),
-          };
-        });
-        setBusinessesList(mapped);
-      })
-      .catch(() => {});
+    const loadDhanda = async () => {
+      try {
+        if (isSupabaseConfigured && supabase) {
+          const { data } = await supabase
+            .from('profile_submissions')
+            .select('*')
+            .eq('profile_type', 'dhanda')
+            .eq('status', 'approved')
+            .order('created_at', { ascending: false });
+          if (active && Array.isArray(data) && data.length > 0) {
+            const mapped = data.map((item) => ({
+              id: item.id,
+              name: item.organization || item.name || 'Campus Venture',
+              founder: item.name || 'Amity Student',
+              businessType: item.category || 'Student Venture',
+              category: item.category || 'Student Business',
+              badge: 'VERIFIED',
+              icon: '💼',
+              tagline: item.description || '',
+              description: item.description || '',
+              priceRange: item.price_range || 'Contact',
+              instagram: item.instagram || '',
+              website: item.website_url || '',
+              phone: item.whatsapp || '',
+              image: item.cover_image_url || item.logo_url || '',
+              logo: item.logo_url || item.cover_image_url || '',
+              verified: true,
+            }));
+            setBusinessesList(mapped);
+            return;
+          }
+        }
+      } catch {}
+
+      afterclassApi.getDhandaListings()
+        .then((res) => {
+          if (!active || !res?.data?.length) return;
+          const mapped = res.data.map((item) => {
+            const fallbackMatch = fallbackBusinesses.find((f) => f.id === item.id);
+            return {
+              id: item.id,
+              name: item.title || item.name || fallbackMatch?.name || 'Campus Venture',
+              founder: item.sellerName || item.seller_name || fallbackMatch?.founder || 'Amity Student',
+              businessType: fallbackMatch?.businessType || item.category || 'Student Venture',
+              category: item.category || fallbackMatch?.category || 'Student Business',
+              badge: item.badge || fallbackMatch?.badge || 'VERIFIED',
+              icon: fallbackMatch?.icon || '💼',
+              tagline: item.description || fallbackMatch?.tagline || '',
+              description: item.description || fallbackMatch?.tagline || '',
+              priceRange: fallbackMatch?.priceRange || (item.price ? `₹${item.price}` : item.priceUnit || 'Contact'),
+              instagram: fallbackMatch?.instagram || '',
+              website: item.websiteUrl || item.website_url || fallbackMatch?.website || '',
+              phone: item.contactNumber || item.contact_number || fallbackMatch?.phone || '',
+              image: item.imageUrl || item.image_url || fallbackMatch?.image || '',
+              logo: fallbackMatch?.logo || item.imageUrl || item.image_url || '',
+              verified: Boolean(item.verifiedStudent ?? item.verified_student ?? true),
+            };
+          });
+          setBusinessesList(mapped);
+        })
+        .catch(() => {});
+    };
+
+    loadDhanda();
     return () => { active = false; };
   }, []);
 

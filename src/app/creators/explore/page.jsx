@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
@@ -14,19 +14,100 @@ import {
   HeartHandshake,
 } from 'lucide-react';
 import CreatorCard from '../../../components/CreatorCard';
+import { supabase, isSupabaseConfigured } from '../../../lib/supabase';
+
+const FALLBACK_CREATORS = [
+  {
+    id: 'jethalal-das',
+    instagram: 'jethalal.das',
+    image: '/images/jethalal.jpg',
+    description: 'Gada Electronics owner & part-time campus legend. Chai, jalebi-fafda, and daily chaos.',
+    niches: ['Food', 'Vlogging', 'Comedy'],
+    followers: 2500,
+    verified: true,
+  },
+];
 
 const CATEGORIES = [
   { id: 'All', label: 'All', icon: Sparkles },
-  { id: 'Coding and technology', label: 'Tech', icon: Code2 },
-  { id: 'Music', label: 'Music', icon: Music },
-  { id: 'Entrepreneurship', label: 'Startups', icon: Rocket },
-  { id: 'Dance and performing arts', label: 'Dance', icon: Clapperboard },
-  { id: 'Photography and media', label: 'Photo & Film', icon: Camera },
-  { id: 'Social impact and volunteering', label: 'Impact', icon: HeartHandshake },
+  { id: 'tech', label: 'Tech', icon: Code2 },
+  { id: 'music', label: 'Music', icon: Music },
+  { id: 'startup', label: 'Startups', icon: Rocket },
+  { id: 'dance', label: 'Dance', icon: Clapperboard },
+  { id: 'photo', label: 'Photo & Film', icon: Camera },
+  { id: 'food', label: 'Food', icon: HeartHandshake },
 ];
 
 export default function ExploreCreatorsPage() {
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [creators, setCreators] = useState(FALLBACK_CREATORS);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    if (!isSupabaseConfigured || !supabase) return;
+
+    const loadCreators = async () => {
+      try {
+        const [{ data: creatorRows }, { data: submissionRows }] = await Promise.all([
+          supabase
+            .from('creators')
+            .select('id, instagram_handle, avatar_url, bio, niches, followers, verified')
+            .eq('status', 'approved')
+            .order('followers', { ascending: false }),
+          supabase
+            .from('profile_submissions')
+            .select('*')
+            .eq('profile_type', 'club')
+            .eq('status', 'approved')
+            .order('created_at', { ascending: false }),
+        ]);
+
+        if (!active) return;
+
+        const fromCreators = Array.isArray(creatorRows)
+          ? creatorRows.map((c) => ({
+              id: c.id,
+              instagram: c.instagram_handle,
+              image: c.avatar_url || '',
+              description: c.bio || '',
+              niches: Array.isArray(c.niches) ? c.niches : [],
+              followers: c.followers ?? 0,
+              verified: Boolean(c.verified),
+            }))
+          : [];
+
+        const fromSubmissions = Array.isArray(submissionRows)
+          ? submissionRows.map((s) => ({
+              id: s.id,
+              instagram: s.instagram || s.organization || s.name || '',
+              image: s.logo_url || s.cover_image_url || '',
+              description: s.description || s.tagline || '',
+              niches: s.category ? s.category.split(',').map((n) => n.trim()).filter(Boolean).slice(0, 3) : [],
+              followers: s.members_count ?? s.role ?? 0,
+              verified: true,
+            }))
+          : [];
+
+        const combined = [...fromCreators, ...fromSubmissions];
+        if (combined.length > 0) setCreators(combined);
+      } catch {
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    loadCreators();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const filteredCreators = creators.filter((c) => {
+    if (selectedCategory === 'All') return true;
+    const haystack = `${(c.niches || []).join(' ')} ${c.description || ''}`.toLowerCase();
+    return haystack.includes(selectedCategory.toLowerCase());
+  });
 
   return (
     <div className="relative min-h-screen bg-[#FFFDF5] text-[#0F172A] font-sans select-none">
@@ -102,17 +183,17 @@ export default function ExploreCreatorsPage() {
 
         {/* Horizontally Slidable Compact Square Creator Cards */}
         <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pt-2 pb-5 px-2 no-scrollbar">
-          <CreatorCard
-            creator={{
-              id: 'jethalal-das',
-              instagram: 'jethalal.das',
-              image: '/images/jethalal.jpg',
-              description: 'Gada Electronics owner & part-time campus legend. Chai, jalebi-fafda, and daily chaos.',
-              niches: ['Food', 'Vlogging', 'Comedy'],
-              followers: 2500,
-              verified: true,
-            }}
-          />
+          {filteredCreators.map((creator) => (
+            <CreatorCard key={creator.id} creator={creator} />
+          ))}
+
+          {filteredCreators.length === 0 && (
+            <div className="w-[225px] sm:w-[240px] aspect-square shrink-0 snap-start rounded-[24px] border-2 border-dashed border-black/15 bg-white/60 flex flex-col items-center justify-center p-5 text-center">
+              <p className="font-sans text-xs font-semibold text-[#64748B]">
+                No creators in this niche yet.
+              </p>
+            </div>
+          )}
 
           <Link
             href="/profile?type=club"
